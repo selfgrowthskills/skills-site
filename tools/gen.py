@@ -26,6 +26,11 @@ PIN={'success':['ZI2vdN_ViM0']}
 FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
 DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json'))}
+# الفيديوهات المجدولة: القسم النهائي بعد النشر هو القسم المتخطط في tools/scheduled_videos.json
+# (مش نتيجة تصنيف العنوان). اللي مش في الملف بيتصنّف بالعنوان زي ما هو.
+_svpath=next((x for x in ('tools/scheduled_videos.json','scheduled_videos.json','../tools/scheduled_videos.json') if os.path.exists(x)),None)
+SCHED=json.load(open(_svpath,encoding='utf8')).get('videos',[]) if _svpath else []
+SCHED_CAT={v['id']:v['cat'] for v in SCHED if v.get('cat') in CATS}
 items=[]; seen=set()
 for f,k in (('videos.json','V'),('shorts.json','S')):
     for e in json.load(open(f))['entries']:
@@ -33,7 +38,7 @@ for f,k in (('videos.json','V'),('shorts.json','S')):
         if e['id'] in seen: continue
         seen.add(e['id'])
         if untitled(t): continue
-        items.append(dict(id=e['id'],t=t,k=k,c=cat_of(t),d=e.get('duration')))
+        items.append(dict(id=e['id'],t=t,k=k,c=SCHED_CAT.get(e['id']) or cat_of(t),d=e.get('duration')))
 UNT=sum(1 for f in ('shorts.json',) for e in json.load(open(f))['entries'] if untitled(clean(e['title'])))
 NV=len(json.load(open('videos.json'))['entries']); NS=len(json.load(open('shorts.json'))['entries'])
 byid={i['id']:i for i in items}
@@ -53,8 +58,6 @@ def thumb(i): return f"https://i.ytimg.com/vi/{i['id']}/mqdefault.jpg" if i['k']
 # المصدر: tools/scheduled_videos.json (اتولد من ملفات الجدولة المعتمدة).
 # القاعدة: لو ميعاد النزول لسه مجاش، الكارت بيطلع «قريبًا» ومش بيفتح.
 # لو الميعاد عدّى، نفس الكارت بيطلع فيديو عادي شغال (والبناء اليومي بيثبّت الحالة).
-_svpath=next((x for x in ('tools/scheduled_videos.json','scheduled_videos.json','../tools/scheduled_videos.json') if os.path.exists(x)),None)
-SCHED=json.load(open(_svpath,encoding='utf8')).get('videos',[]) if _svpath else []
 NOW=datetime.datetime.now(datetime.timezone.utc)
 AR_WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد']
 AR_MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
@@ -71,9 +74,7 @@ def soon_time(v): return _hm(_sdt(v))
 def sched_for_cat(c):
     return sorted([v for v in SCHED if v.get('cat')==c and v['id'] not in byid],key=lambda v:v['at'])
 def sched_for_guide(slug):
-    _gv=globals().get('GV') or {}
-    _seen=set(x[0] for g in _gv.get('guides',{}).values() for x in g.get('v',[]))
-    return sorted([v for v in SCHED if v.get('activity')==slug and v['id'] not in _seen],key=lambda v:(v.get('band') or 0,v['at']))
+    return sorted([v for v in SCHED if v.get('activity')==slug],key=lambda v:(v.get('band') or 0,v['at']))
 def _soonattr(v):
     return (f'data-live-at="{int(_sdt(v).timestamp()*1000)}" data-href="{E(v["url"])}"'
             f' data-thumb="{E("https://i.ytimg.com/vi/"+v["id"]+"/hqdefault.jpg")}"')
@@ -891,6 +892,10 @@ MAPVID=mapgen.load_videos()
 MAPTEXT=mapgen.load_texts()
 _gvpath=next((x for x in ('tools/guide_videos.json','guide_videos.json','../tools/guide_videos.json') if os.path.exists(x)),None)
 GV=json.load(open(_gvpath,encoding='utf8')) if _gvpath else {'guides':{},'all':[]}
+# Scheduled activity assignments take priority over the older named guide lists.
+_sched_guide_ids={v['id'] for v in SCHED if v.get('activity')}
+for _guide in GV.get('guides',{}).values():
+    _guide['v']=[row for row in _guide['v'] if row[0] not in _sched_guide_ids]
 _gp_path=next((x for x in ('tools/guides.json','guides.json','../tools/guides.json') if os.path.exists(x)),'tools/guides.json')
 GUIDES=json.load(open(_gp_path,encoding='utf8'))['groups']
 def mv(vid):
@@ -1062,9 +1067,8 @@ for _grp in GV.get('all',[]):
         if ep_write(_id, '<a href="map-all.html">كل المشاريع</a>', _t):
             _epdone.add(_id)
 for _v in SCHED:
-    if not _v.get('activity') or sched_state(_v)!='live' or _v['id'] in _epdone: continue
-    if ep_write(_v['id'], f'<a href="map-guide-{_v["activity"]}.html">{E(_v.get("activity_name") or _v["activity"])}</a>', _v['title']):
-        _epdone.add(_v['id'])
+    if not _v.get('activity') or sched_state(_v)!='live': continue
+    ep_write(_v['id'], f'<a href="map-guide-{_v["activity"]}.html">{E(_v.get("activity_name") or _v["activity"])}</a>', _v['title'])
 json.dump(dict(cnt=cnt,latest=[i['id'] for i in latestV+latestS],items=len(items),unt=UNT,shorts=len(allS)),open('/tmp/summary.json','w'))
 # ---- sitemap.xml: كل الصفحات المتولدة (تتجدد مع كل بناء)
 import glob as _glob
