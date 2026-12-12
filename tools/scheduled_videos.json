@@ -12,9 +12,9 @@
    "time": "19:30",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": null,
-   "activity_name": null,
-   "band": null,
+   "activity": "personal-care",
+   "activity_name": "دليل إدارة مراكز العناية الشخصية",
+   "band": 2,
    "note": ""
   },
   {
