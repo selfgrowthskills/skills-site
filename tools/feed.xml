@@ -30,7 +30,7 @@
 #برفانات #تسويق #باركود #محلات #زباين #مشروع_صغير</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="5"/>
+    <media:statistics views="6"/>
    </media:community>
   </media:group>
  </entry>
@@ -79,7 +79,7 @@
 الموقع: https://selfgrowthskills.github.io/skills-site/</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="4"/>
+    <media:statistics views="5"/>
    </media:community>
   </media:group>
  </entry>
@@ -105,6 +105,29 @@
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
     <media:statistics views="3"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:m7u__Z8bGdE</id>
+  <yt:videoId>m7u__Z8bGdE</yt:videoId>
+  <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
+  <title>إزاي ١٠٠٠ جنيه تبقى محفظه متكامله</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/m7u__Z8bGdE"/>
+  <author>
+   <name>مهارات النجاح</name>
+   <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
+  </author>
+  <published>2026-12-11T17:30:28+00:00</published>
+  <updated>2026-12-13T08:30:20+00:00</updated>
+  <media:group>
+   <media:title>إزاي ١٠٠٠ جنيه تبقى محفظه متكامله</media:title>
+   <media:content url="https://www.youtube.com/v/m7u__Z8bGdE?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/m7u__Z8bGdE/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="0" average="0.00" min="1" max="5"/>
+    <media:statistics views="4"/>
    </media:community>
   </media:group>
  </entry>
@@ -446,29 +469,6 @@ https://www.youtube.com/@SkillsSelf-growth
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
     <media:statistics views="0"/>
-   </media:community>
-  </media:group>
- </entry>
- <entry>
-  <id>yt:video:iZiL3okosVU</id>
-  <yt:videoId>iZiL3okosVU</yt:videoId>
-  <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
-  <title>لو مكانه تعمل إيه؟ زميلك نسب شغلك لنفسه</title>
-  <link rel="alternate" href="https://www.youtube.com/shorts/iZiL3okosVU"/>
-  <author>
-   <name>مهارات النجاح</name>
-   <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
-  </author>
-  <published>2026-12-08T19:00:37+00:00</published>
-  <updated>2026-12-08T19:00:37+00:00</updated>
-  <media:group>
-   <media:title>لو مكانه تعمل إيه؟ زميلك نسب شغلك لنفسه</media:title>
-   <media:content url="https://www.youtube.com/v/iZiL3okosVU?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
-   <media:thumbnail url="https://i2.ytimg.com/vi/iZiL3okosVU/hqdefault.jpg" width="480" height="360"/>
-   <media:description></media:description>
-   <media:community>
-    <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="1"/>
    </media:community>
   </media:group>
  </entry>
