@@ -96,16 +96,16 @@ def sched_card_v(v):
     return sooncard(v) if sched_state(v)=='soon' else vcard({'id':v['id'],'t':v['title'],'k':'V','d':None})
 def sched_card_m(v):
     if sched_state(v)=='soon': return soonmcard(v)
-    vid=v['id']; href=f'm/{vid}.html' if mv(vid) else v['url']
-    ext='' if href.startswith('m/') else ' target="_blank" rel="noopener noreferrer"'
+    vid=v['id']; href=v['url']
     img=f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'
-    share=(shbtn(SITE+href,v['title'],img,'مشاركة',aria='مشاركة الفيديو',site=SITE) if href.startswith('m/')
+    dlink=(f'<a class="dlink" href="m/{vid}.html">الوصف والتفاصيل</a>' if mv(vid) else '')
+    share=(shbtn(SITE+f"m/{vid}.html",v['title'],img,'مشاركة',aria='مشاركة الفيديو',site=SITE) if mv(vid)
            else shbtn(v['url'],v['title'],img,'مشاركة',aria='مشاركة الفيديو',site=SITE))
-    return (f'<div class="mcard"><a class="mlink" href="{E(href)}"{ext}>'
+    return (f'<div class="mcard"><a class="mlink" href="{E(href)}" target="_blank" rel="noopener noreferrer">'
             f'<span class="mimg"><img src="{img}" alt="" loading="lazy" width="480" height="360">'
             f'<span class="play" aria-hidden="true"></span></span>'
             f'<span class="mbody"><span class="mt">{E(v["title"])}</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
-            f'<div class="vfoot">{share}</div></div>')
+            f'<div class="vfoot">{dlink}{share}</div></div>')
 def cat_extra(lst): return ''.join(sched_card_v(v) for v in lst)
 def guide_extra(lst): return ''.join(sched_card_m(v) for v in lst)
 def dur(d):
@@ -928,19 +928,20 @@ def mcard(vid,t=None):
     ttl=t or i['t']
     if vid == 'q9byN_nQOfw':
         d=dur(i['d']); img=f'https://i.ytimg.com/vi/{vid}/mqdefault.jpg'; detail=f'v/{vid}.html'
-        return (f'<div class="mcard"><a class="mlink" href="{detail}">'
+        return (f'<div class="mcard"><a class="mlink" href="{E(url(i))}" target="_blank" rel="noopener noreferrer">'
           f'<span class="mimg"><img src="{img}" alt="" loading="lazy" width="320" height="180">'
           f'<span class="play" aria-hidden="true"></span><span class="dur">{d}</span>'
           +f'</span><span class="mbody"><span class="mt">{E(ttl)}</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
           f'<div class="vfoot"><a class="dlink" href="{detail}">الوصف والتفاصيل</a>'
           f'{shbtn(SITE+detail,ttl,img,"مشاركة",aria="مشاركة الفيديو",site=SITE)}</div></div>')
-    d=dur(i['d']); img=f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'
-    return (f'<div class="mcard"><a class="mlink" href="m/{vid}.html">'
+    d=dur(i['d']); img=f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'; detail=f'm/{vid}.html'
+    return (f'<div class="mcard"><a class="mlink" href="{E(url(i))}" target="_blank" rel="noopener noreferrer">'
       f'<span class="mimg"><img src="{img}" alt="" loading="lazy" width="480" height="360">'
       f'<span class="play" aria-hidden="true"></span>'
       +(f'<span class="dur">{d}</span>' if d else '')
       +f'</span><span class="mbody"><span class="mt">{E(ttl)}</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
-      f'<div class="vfoot">{map_share("m/"+vid+".html",ttl,SITE+img)}</div></div>')
+      f'<div class="vfoot"><a class="dlink" href="{detail}">الوصف والتفاصيل</a>'
+      f'{map_share(detail,ttl,SITE+img)}</div></div>')
 def ep_content(vid):
     d=DESC.get(vid)
     if not d: return None
