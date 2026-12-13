@@ -8,7 +8,7 @@ from classify import *
 E=html.escape
 CH='https://www.youtube.com/@SkillsSelf-growth'
 SUB=CH+'?sub_confirmation=1'
-FB='https://www.facebook.com/ahmed.62855'
+FB='https://www.facebook.com/share/1EzjXLhFZm/'
 CATINFO={
 'money':('المال والثروة والدخل','money'),
 'success':('النجاح والتحفيز والتغيير','success'),
