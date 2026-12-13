@@ -987,7 +987,7 @@ _dd=('<details class="actdd"><summary aria-haspopup="true">الأنشطة'
      '</summary><div class="actddpanel">'+''.join(_gp)+'</div></details>')
 _used=set(x.get('activity') for _g2 in GUIDES for x in _g2['guides'] if x.get('activity'))
 _rest=''.join(acard(a) for a in MAP['activities'] if a['slug'] not in _used)
-mp+='</div></section><section class="wrap mapbody"><div class="mapsec" id="acts"><span class="bar"></span><h2>حدد نشاط مشروعك</h2>'+_dd+'</div>'
+mp+='</div></section><section class="wrap mapbody"><div class="mapsec" id="acts" style="scroll-margin-top:80px"><span class="bar"></span><h2>حدد نشاط مشروعك</h2>'+_dd+'</div>'
 if _rest: mp+='<div class="agrid">'+_rest+'</div>'
 mp+='<p class="note">القسم بيزيد كل ما ينزل فيديو جديد على القناة يخص نشاط جديد.</p></section></main>'
 mp+='<script>(function(){if(location.hash!==\'#acts\')return;var d=document.querySelector(\'.actdd\');if(d)d.open=true;var t=document.getElementById(\'acts\');if(t)t.scrollIntoView();})();</script>'+foot()
