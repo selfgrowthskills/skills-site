@@ -68,6 +68,54 @@ jobs:
             cp tools/feed.xml _b/feed.xml
           fi
 
+      - name: Collect video descriptions
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          import xml.etree.ElementTree as ET
+          ATOM = '{http://www.w3.org/2005/Atom}'
+          YT = '{http://www.youtube.com/xml/schemas/2015}'
+          MEDIA = '{http://search.yahoo.com/mrss/}'
+          HEAD = re.compile(r'^\s*الوصف\s*(\(يوتيوب\))?\s*:?\s*$')
+          def clean(d):
+              lines = d.replace('\r', '').split('\n')
+              while lines and (not lines[0].strip() or HEAD.match(lines[0])):
+                  lines.pop(0)
+              while lines and not lines[-1].strip():
+                  lines.pop()
+              txt = '\n'.join(l.rstrip() for l in lines)
+              return re.sub(r'\n{3,}', '\n\n', txt).strip()
+          feed = {}
+          for e in ET.parse('_b/feed.xml').getroot().findall(ATOM + 'entry'):
+              vid = e.findtext(YT + 'videoId')
+              g = e.find(MEDIA + 'group')
+              d = g.find(MEDIA + 'description') if g is not None else None
+              txt = clean(d.text or '') if d is not None else ''
+              if vid and txt:
+                  feed[vid] = txt
+          titles = {e['id']: (e.get('title') or '') for e in json.load(open('_b/videos.json'))['entries']}
+          path = 'tools/auto_descriptions.json'
+          auto = {}
+          if os.path.exists(path):
+              auto = {x['id']: x for x in json.load(open(path, encoding='utf8'))}
+          new = 0
+          for vid, txt in feed.items():
+              if vid not in auto:
+                  new += 1
+              auto[vid] = {'i': vid, 'id': vid, 'title': titles.get(vid, ''), 'desc': txt}
+          with open(path, 'w', encoding='utf8') as f:
+              json.dump(list(auto.values()), f, ensure_ascii=False, indent=1)
+              f.write('\n')
+          manual = {x['id']: x for x in json.load(open('_b/descriptions.json', encoding='utf8'))}
+          merged = dict(auto)
+          merged.update(manual)
+          with open('_b/descriptions.json', 'w', encoding='utf8') as f:
+              json.dump(list(merged.values()), f, ensure_ascii=False, indent=1)
+              f.write('\n')
+          print('feed descriptions:', len(feed), '| auto total:', len(auto), '| new:', new, '| manual:', len(manual), '| total pages:', len(merged))
+          PY
+
       - name: Rebuild pages
         run: |
           set -euo pipefail
