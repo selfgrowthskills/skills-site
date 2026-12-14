@@ -116,6 +116,211 @@ jobs:
           print('feed descriptions:', len(feed), '| auto total:', len(auto), '| new:', new, '| manual:', len(manual), '| total pages:', len(merged))
           PY
 
+      - name: Match new videos to guides
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          # -*- coding: utf-8 -*-
+          """خطوة توزيع الفيديوهات الجديدة على أدلة الأنشطة (map-guide-<slug>.html).
+
+          تشتغل جوه مجلد البناء _b: بتقرا القناة (videos.json) والجدولة المعتمدة
+          (tools/scheduled_videos.json) والأدلة (tools/guides.json)، وبتضيف أي فيديو
+          جديد عنوانه/وصفه بيخص نشاط معروف كبند جوه دليله — من غير ما تلمس أي حاجة
+          مكتوبة بإيد صاحب الموقع. النتيجة بتتحفظ في tools/auto_scheduled.json
+          وبتتدمج في _b/scheduled_videos.json اللي gen.py بيقراه.
+          """
+          import datetime
+          import json
+          import os
+          import re
+
+          # كلمات مفتاحية لكل دليل نشاط (slug من tools/guides.json)
+          KEYWORDS = {
+              'home-appliances': ['أجهزة منزلية', 'أجهزة كهربائية', 'ثلاجة', 'غسالة', 'بوتاجاز', 'تكييف', 'مكيف'],
+              'clothing': ['ملابس', 'محل ملابس', 'أزياء', 'براند ملابس', 'مقاسات'],
+              'furniture': ['أثاث', 'معرض أثاث', 'موبيليا', 'كنب', 'غرف نوم'],
+              'bookstores': ['مكتبة', 'مكتبات', 'محل كتب', 'قرطاسية', 'دفاتر'],
+              'mobiles': ['موبايل', 'موبايلات', 'هواتف', 'تليفون', 'صيانة موبايل'],
+              'computers': ['كمبيوتر', 'لابتوب', 'كمبيوترات', 'صيانة كمبيوتر', 'أجهزة كمبيوتر'],
+              'accessories': ['إكسسوارات', 'اكسسوار', 'إكسسوارات موبايلات'],
+              'toys': ['ألعاب أطفال', 'لعب أطفال', 'محل ألعاب', 'ألعاب'],
+              'gifts': ['هدايا', 'هدية', 'محل هدايا'],
+              'sweets': ['حلويات', 'حلواني', 'محل حلويات', 'كيك', 'شوكولاتة'],
+              'watches': ['ساعات', 'محل ساعات', 'ساعة يد'],
+              'antiques': ['تحف', 'أنتيكات', 'محل تحف'],
+              'flowers': ['زهور', 'محل ورد', 'مشتل', 'بوكيه'],
+              'supermarket': ['سوبر ماركت', 'سوبرماركت', 'هايبر ماركت'],
+              'gold-jewelry': ['ذهب', 'دهب', 'مجوهرات', 'محل ذهب'],
+              'used-goods': ['مستعمل', 'خردة', 'محل مستعمل', 'تجارة المستعمل'],
+              'ecommerce': ['متجر إلكتروني', 'متاجر إلكترونية', 'دروبشيبينج', 'شوبيفاي'],
+              'restaurants': ['مطعم', 'مطاعم', 'ريستورانت'],
+              'cafeterias': ['كافيه', 'كافيتريا', 'كافيتريات', 'كافيهات'],
+              'malls': ['مول', 'مولات'],
+              'wedding-halls': ['قاعة أفراح', 'قاعات أفراح', 'أفراح', 'زفاف'],
+              'travel-agencies': ['سياحة', 'شركات السياحة', 'سفريات', 'تذاكر طيران', 'عمرة', 'حج'],
+              'hospitals': ['مستشفى', 'مستشفيات', 'إدارة المستشفيات'],
+              'clinics': ['عيادة', 'عيادات', 'عيادتك', 'كلينيك'],
+              'pharmacies': ['صيدلية', 'صيدليات', 'صيدليتك'],
+              'medical-labs': ['معمل تحاليل', 'معامل', 'تحاليل طبية', 'مختبر'],
+              'car-showrooms': ['معرض سيارات', 'معارض سيارات', 'معارض'],
+              'technical-services': ['خدمات حرفية', 'حرفي', 'حرفيين', 'المهن والحرف', 'كهربائي', 'سباك'],
+              'car-parts': ['قطع غيار', 'قطع غيار سيارات'],
+              'health-clubs': ['نادي صحي', 'نوادي صحية', 'جيم', 'صالة رياضية'],
+              'sports-clubs': ['نادي رياضي', 'نوادي رياضية', 'أندية رياضية'],
+              'gyms': ['جيم', 'صالة ألعاب', 'صالات ألعاب', 'جيمنازيوم'],
+              'realestate': ['عقار', 'عقارات', 'شقة', 'شقق', 'وسيط عقاري'],
+              'property-maintenance': ['صيانة العقارات', 'اتحاد ملاك', 'مصعد', 'صيانة العمارة'],
+              'building-materials': ['مواد بناء', 'مستلزمات البناء', 'تشييد', 'أسمنت', 'حديد'],
+              'pet-supplies': ['حيوانات أليفة', 'مستلزمات الحيوانات', 'محلات الحيوانات', 'بت شوب', 'pet shop'],
+              'aluminum': ['ألوميتال', 'ألومنيوم', 'شبابيك', 'مطابخ ألوميتال'],
+              'shipping': ['شحن', 'شركة شحن', 'نقل وشحن', 'لوجستيك'],
+              'furniture-moving': ['نقل أثاث', 'فك وتركيب', 'تغليف الأثاث'],
+              'personal-care': ['صالون', 'كوافير', 'مركز تجميل', 'عناية شخصية', 'سبا'],
+              'freelance': ['عمل حر', 'فريلانس', 'فريلانسر'],
+          }
+
+          # كلمات بتدل إن الفيديو عن إدارة نشاط/مشروع، مش نصيحة عامة
+          SECTOR_WORDS = ['إدارة', 'ادارة', 'محل', 'محلات', 'دليل', 'تجارة', 'مشروع', 'شركة', 'شركات', 'مركز', 'مراكز']
+          _SPLIT = re.compile(r'[^0-9A-Za-z\u0600-\u06FF]+')
+
+
+          def norm_word(w):
+              w = re.sub(r'[\u064B-\u0652\u0670\u0640]', '', w)
+              return (w.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+                       .replace('ى', 'ي').replace('ة', 'ه').replace('ؤ', 'و').replace('ئ', 'ي'))
+
+
+          def bare(w):
+              while len(w) > 4 and w.startswith('ال'):
+                  w = w[2:]
+              return w
+
+
+          def tokens(text):
+              return [norm_word(w) for w in _SPLIT.split(text or '') if norm_word(w)]
+
+
+          def word_eq(a, b):
+              a2, b2 = bare(a), bare(b)
+              if a2 == b2:
+                  return True
+              n = 0
+              for x, y in zip(a2, b2):
+                  if x != y:
+                      break
+                  n += 1
+              return n >= 4 and n >= 0.6 * min(len(a2), len(b2))
+
+
+          def phrase_in(ph, text_tokens):
+              k = len(ph)
+              if not k:
+                  return False
+              for i in range(len(text_tokens) - k + 1):
+                  if all(word_eq(ph[j], text_tokens[i + j]) for j in range(k)):
+                      return True
+              return False
+
+
+          def match(title, desc, guide_names):
+              tt = tokens(title)
+              dt = tokens((desc or '')[:600])
+              sector = any(word_eq(norm_word(w), t) for w in SECTOR_WORDS for t in tt)
+              rows = []
+              for slug, kws in KEYWORDS.items():
+                  if slug not in guide_names:
+                      continue
+                  hits, in_title = [], []
+                  for kw in kws:
+                      ph = tokens(kw)
+                      if phrase_in(ph, tt):
+                          hits.append(kw)
+                          in_title.append(kw)
+                      elif phrase_in(ph, dt):
+                          hits.append(kw)
+                  if not hits:
+                      continue
+                  phrase = any(' ' in h for h in hits)
+                  weight = sum(2 if ' ' in h else 1 for h in hits) * (2 if in_title else 1)
+                  rows.append({'slug': slug, 'hits': hits, 'weight': weight, 'phrase': phrase})
+              if not rows:
+                  return None
+              rows.sort(key=lambda r: -r['weight'])
+              best = rows[0]
+              if len(rows) > 1 and rows[1]['weight'] == best['weight']:
+                  return None
+              strong = best['phrase'] or (sector and any(h in ' '.join(tokens(guide_names[best['slug']])) for h in best['hits']))
+              return best if strong else None
+
+
+          def main():
+              here = os.getcwd()
+              videos = json.load(open(os.path.join(here, '_b', 'videos.json'), encoding='utf8'))['entries']
+              descs = {}
+              p = 'tools/auto_descriptions.json'
+              if os.path.exists(p):
+                  descs = {x['id']: x.get('desc', '') for x in json.load(open(p, encoding='utf8'))}
+              guides = json.load(open('tools/guides.json', encoding='utf8'))['groups']
+              guide_names = {x['slug']: x['name'] for g in guides for x in g['guides'] if x['name'].startswith('دليل إدارة')}
+              sched_path = 'tools/scheduled_videos.json'
+              sched = json.load(open(sched_path, encoding='utf8'))
+              auto_path = 'tools/auto_scheduled.json'
+              auto = json.load(open(auto_path, encoding='utf8')) if os.path.exists(auto_path) else {'videos': []}
+
+              assigned = {v['id'] for v in sched['videos'] if v.get('activity')}
+              gv = json.load(open('tools/guide_videos.json', encoding='utf8'))
+              assigned |= {r[0] for g in gv.get('guides', {}).values() for r in g.get('v', [])}
+              for grp in gv.get('all', []):
+                  assigned |= {r[0] for r in grp.get('v', [])}
+              mp = json.load(open('tools/map.json', encoding='utf8'))
+              for a in mp['activities']:
+                  for g in a['groups']:
+                      assigned |= set(g['ids'])
+              auto_ids = {v['id'] for v in auto['videos']}
+
+              added = []
+              for e in videos:
+                  vid = e['id']
+                  if vid in assigned or vid in auto_ids:
+                      continue
+                  m = match(e.get('title') or '', descs.get(vid, ''), guide_names)
+                  if not m:
+                      continue
+                  ts = e.get('timestamp')
+                  when = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc) if ts else datetime.datetime.now(datetime.timezone.utc)
+                  auto['videos'].append({
+                      'order': 0,
+                      'id': vid,
+                      'title': e.get('title') or '',
+                      'url': 'https://youtu.be/' + vid,
+                      'at': when.isoformat(),
+                      'date': when.date().isoformat(),
+                      'time': when.strftime('%H:%M'),
+                      'cat': None,
+                      'section': None,
+                      'activity': m['slug'],
+                      'activity_name': guide_names[m['slug']],
+                      'band': None,
+                      'note': 'auto: ' + ', '.join(m['hits']),
+                  })
+                  added.append((vid, m['slug'], m['hits']))
+
+              json.dump(auto, open(auto_path, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+              open(auto_path, 'a', encoding='utf8').write('\n')
+
+              merged = dict(sched)
+              merged['videos'] = sched['videos'] + auto['videos']
+              json.dump(merged, open(os.path.join(here, '_b', 'scheduled_videos.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+
+              print('auto guide assignments:', len(auto['videos']), '| new this run:', len(added))
+              for vid, slug, hits in added:
+                  print('  +', vid, '->', slug, hits)
+
+
+          if __name__ == '__main__':
+              main()
+          PY
+
       - name: Rebuild pages
         run: |
           set -euo pipefail
