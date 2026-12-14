@@ -1,0 +1,34 @@
+{
+ "videos": [
+  {
+   "order": 0,
+   "id": "Y6O-tkTLUos",
+   "title": "أسرار إدارة النوادي الرياضية.. 12 طريقة لزيادة الاشتراكات والأرباح",
+   "url": "https://youtu.be/Y6O-tkTLUos",
+   "at": "2026-12-14T21:05:33.003653+00:00",
+   "date": "2026-12-14",
+   "time": "21:05",
+   "cat": null,
+   "section": null,
+   "activity": "sports-clubs",
+   "activity_name": "دليل إدارة الأندية الرياضية",
+   "band": null,
+   "note": "auto: نوادي رياضية"
+  },
+  {
+   "order": 0,
+   "id": "he5QBkAm_UY",
+   "title": "أسرار إدارة محلات الحيوانات الأليفة.. 12 حل يفرقوا في مبيعاتك ",
+   "url": "https://youtu.be/he5QBkAm_UY",
+   "at": "2026-12-14T21:05:33.024524+00:00",
+   "date": "2026-12-14",
+   "time": "21:05",
+   "cat": null,
+   "section": null,
+   "activity": "pet-supplies",
+   "activity_name": "دليل إدارة تجارة ومستلزمات الحيوانات الأليفة",
+   "band": null,
+   "note": "auto: حيوانات أليفة, محلات الحيوانات"
+  }
+ ]
+}
