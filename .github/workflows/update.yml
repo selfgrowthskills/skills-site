@@ -133,6 +133,7 @@ jobs:
           import json
           import os
           import re
+          import xml.etree.ElementTree as ET
 
           # كلمات مفتاحية لكل دليل نشاط (slug من tools/guides.json)
           KEYWORDS = {
@@ -310,6 +311,35 @@ jobs:
 
               merged = dict(sched)
               merged['videos'] = sched['videos'] + auto['videos']
+
+              # الفيديو اللي اتنشر على يوتيوب قبل ميعاد الجدولة بيتعامل كمنزّل (مش «قريبًا»)
+              feed_pub = {}
+              fp = os.path.join(here, '_b', 'feed.xml')
+              if os.path.exists(fp):
+                  ATOM = '{http://www.w3.org/2005/Atom}'
+                  YT = '{http://www.youtube.com/xml/schemas/2015}'
+                  for e in ET.parse(fp).getroot().findall(ATOM + 'entry'):
+                      vid = e.findtext(YT + 'videoId')
+                      pub = e.findtext(ATOM + 'published')
+                      if vid and pub:
+                          feed_pub[vid] = pub
+              channel_ids = {e['id'] for e in videos}
+              now = datetime.datetime.now(datetime.timezone.utc)
+              for v in merged['videos']:
+                  if v.get('id') not in channel_ids:
+                      continue
+                  try:
+                      at = datetime.datetime.fromisoformat(v['at'])
+                  except Exception:
+                      continue
+                  if at <= now:
+                      continue
+                  pub = feed_pub.get(v['id'])
+                  if pub:
+                      v['at'] = datetime.datetime.fromisoformat(pub.replace('Z', '+00:00')).isoformat()
+                  else:
+                      v['at'] = (now - datetime.timedelta(hours=1)).isoformat()
+                  print('  published early -> live:', v['id'], v['at'])
               json.dump(merged, open(os.path.join(here, '_b', 'scheduled_videos.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 
               print('auto guide assignments:', len(auto['videos']), '| new this run:', len(added))
