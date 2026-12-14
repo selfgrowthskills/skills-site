@@ -1,0 +1,135 @@
+name: Update site
+
+on:
+  schedule:
+    # كل 3 ساعات: الفيديوهات الجديدة تظهر على الموقع لوحدها في أقرب وقت
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install yt-dlp
+        run: pip install -U yt-dlp
+
+      - name: Pull channel data
+        run: |
+          set -euo pipefail
+          mkdir -p _b
+          cp tools/gen.py tools/classify.py tools/mapgen.py tools/map.json tools/map_videos.json tools/map_texts.json tools/descriptions.json _b/
+          CH=https://www.youtube.com/@SkillsSelf-growth
+          for t in videos shorts; do
+            ok=0
+            for try in 1 2 3; do
+              if yt-dlp --flat-playlist -J --extractor-args "youtube:lang=ar" "$CH/$t" > "_b/$t.json" 2> "_b/$t.err"; then ok=1; break; fi
+              sleep 20
+            done
+            if [ "$ok" != 1 ]; then cat "_b/$t.err"; echo "::error::Could not pull $t from the channel"; exit 1; fi
+          done
+          python3 - <<'PY'
+          import json, sys
+          for t in ("videos", "shorts"):
+              new = json.load(open(f"_b/{t}.json"))
+              old = json.load(open(f"tools/{t}.json"))
+              n, o = len(new.get("entries") or []), len(old["entries"])
+              print(t, "old", o, "new", n)
+              if n == 0 or n < 0.5 * o:
+                  print(f"::error::{t}: got {n} entries, expected about {o}. Not publishing.")
+                  sys.exit(1)
+              if any(not (e.get("id") and e.get("title")) for e in new["entries"]):
+                  print(f"::error::{t}: an entry has no id or title. Not publishing.")
+                  sys.exit(1)
+              if new.get("channel_id") != old.get("channel_id"):
+                  print("::error::channel id changed. Not publishing.")
+                  sys.exit(1)
+          PY
+          ID=$(jq -r .channel_id _b/videos.json)
+          curl -fsS --retry 3 "https://www.youtube.com/feeds/videos.xml?channel_id=$ID" -o _b/feed.xml
+          grep -q "<entry>" _b/feed.xml || { echo "::error::feed has no entries"; exit 1; }
+
+      - name: Rebuild pages
+        run: |
+          set -euo pipefail
+          (cd _b && python3 gen.py)
+          test -s _b/index.html
+          test "$(ls _b/v | wc -l)" -gt 0
+          # حماية: البناء الجديد مايقلّش عدد الصفحات اللي على الموقع
+          test "$(ls _b/v | wc -l)" -ge "$(ls v | wc -l)" || { echo "::error::build produced fewer video pages than the site has"; exit 1; }
+          EXP=$(ls *.html | grep -v -E '^(filter|google.*)\.html$' | wc -l)
+          GOT=$(ls _b/*.html | wc -l)
+          test "$GOT" -ge "$EXP" || { echo "::error::build produced $GOT pages, site has $EXP"; exit 1; }
+          # إضافة بس: بنكتب فوق الملفات اللي اتولدت، ومابنمسحش أي صفحة موجودة
+          cp -f _b/*.html .
+          cp -f _b/sitemap.xml .
+          mkdir -p v m
+          cp -f _b/v/*.html v/
+          cp -f _b/m/*.html m/
+          cp -f _b/videos.json _b/shorts.json _b/feed.xml tools/
+          if [ -f tools/filter.html ]; then cp -f tools/filter.html filter.html; fi
+          {
+            echo "### Channel pull"
+            echo "- videos: $(jq '.entries|length' tools/videos.json) (was $(git show HEAD:tools/videos.json | jq '.entries|length'))"
+            echo "- shorts: $(jq '.entries|length' tools/shorts.json) (was $(git show HEAD:tools/shorts.json | jq '.entries|length'))"
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -rf _b
+
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No channel changes."
+            echo "No channel changes: the site already matches the channel." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          NEWV=$(comm -13 <(git show HEAD:tools/videos.json | jq -r '.entries[].id' | sort) <(jq -r '.entries[].id' tools/videos.json | sort) | tr '\n' ' ')
+          NEWS=$(comm -13 <(git show HEAD:tools/shorts.json | jq -r '.entries[].id' | sort) <(jq -r '.entries[].id' tools/shorts.json | sort) | tr '\n' ' ')
+          git commit -m "Channel update $(date -u +%F)" -m "New videos: ${NEWV:-none}" -m "New shorts: ${NEWS:-none}"
+          git push
+          {
+            echo "### Committed"
+            echo "- new videos: ${NEWV:-none}"
+            echo "- new shorts: ${NEWS:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir _site
+          cp ./*.html _site/
+          find . -maxdepth 1 -type f \( -name '*.xml' -o -name '*.txt' \) -exec cp {} _site/ \;
+          cp -r assets v m _site/
+          if [ -d preview ]; then cp -r preview _site/; fi
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
