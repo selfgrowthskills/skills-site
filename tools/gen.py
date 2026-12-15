@@ -282,6 +282,36 @@ for c in ORDER:
 <div class="panel" id="pv{c}">{grid(vs,'v'+c,'',cat_extra(_sch))}</div><div class="panel" id="ps{c}" hidden>{grid(ss,'s'+c,'shorts')}</div>
 </main>'''+foot()
     w(f'cat-{c}.html',p)
+RELCSS=('<style>'
+ '.gcard{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dbe6f7;border-inline-start:5px solid #f5b014;border-radius:14px;padding:14px 16px;margin:24px 0 4px;text-decoration:none;color:inherit;box-shadow:0 6px 18px #0d22570f;transition:border-color .15s,box-shadow .15s}'
+ '.gcard:hover,.gcard:focus-visible{border-color:#f5b014;box-shadow:0 8px 22px #0d22571f}'
+ '.gcardtxt{display:block;min-width:0}'
+ '.gcardl{display:block;font-size:12.5px;font-weight:800;color:#a97800;margin-bottom:5px}'
+ '.gcardn{display:block;font-size:19px;line-height:1.6;color:var(--navy);margin-bottom:4px}'
+ '.gcardd{display:block;font-size:14px;line-height:1.75;color:#42526e}'
+ '.gcardgo{flex:0 0 auto;display:inline-block;background:var(--navy);color:#fff;border-radius:10px;padding:10px 15px;font-size:13.5px;font-weight:800;white-space:nowrap}'
+ '.gcard:hover .gcardgo{background:var(--blue)}'
+ '.relgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 10px}'
+ '.relcard{display:flex;flex-direction:column;background:#fff;border:1px solid #e2eaf6;border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}'
+ '.relcard:hover,.relcard:focus-visible{border-color:#9fbcf0;box-shadow:0 6px 16px #0d22571a}'
+ '.relcard img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:#0d2257}'
+ '.relt{display:block;font-size:13.5px;line-height:1.65;padding:9px 10px 11px;font-weight:700;color:#12233f}'
+ '@media(max-width:620px){.relgrid{grid-template-columns:1fr 1fr;gap:10px}.relt{font-size:12.5px;padding:8px 8px 10px}'
+ '.gcard{padding:13px 14px;gap:10px;flex-direction:column;align-items:stretch}.gcardn{font-size:17px}.gcardgo{text-align:center;padding:11px 14px}}'
+ '</style>')
+def withrelcss(h):
+    # ستايل كارت الدليل وقسم «باقي فيديوهات نفس الموضوع»: inline في صفحات الحلقات وتفاصيل الفيديو
+    return h.replace('<link rel="stylesheet" href="assets/style.css">',
+                     '<link rel="stylesheet" href="assets/style.css">'+RELCSS,1)
+# ---- باقي فيديوهات نفس الموضوع في صفحة تفاصيل الفيديو (نفس القسم)
+def vrel(i):
+    pool=[x['id'] for x in items if x['k']=='V' and x['c']==i['c'] and x['id']!=i['id'] and x['id'] in DESC]
+    if not pool: return ''
+    cards=''
+    for x in pool[:6]:
+        cards+=(f'<a class="relcard" href="v/{x}.html"><img src="https://i.ytimg.com/vi/{x}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">'
+                f'<span class="relt">{E(byid[x]["t"])}</span></a>')
+    return f'<h2 class="epsec">باقي فيديوهات نفس الموضوع</h2><div class="relgrid">{cards}</div>'
 # ---- video detail pages
 import re as _re
 os.makedirs('v',exist_ok=True)
@@ -303,8 +333,8 @@ for i in items:
     p+=f'''<main class="wrap vpage" style="--c:{COL[i['c']]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="cat-{i['c']}.html">{n}</a> / <span>تفاصيل الفيديو</span></nav>
 <article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
 <div class="vinfo"><h1>{E(i['t'])}</h1><div class="vdesc">{fmt(DESC[i['id']])}</div>
-<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div></div></div></article></main>'''+foot()
-    open(f"v/{i['id']}.html",'w',encoding='utf8').write(fixw(p))
+<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div></div></div></article>{vrel(i)}</main>'''+foot()
+    open(f"v/{i['id']}.html",'w',encoding='utf8').write(withrelcss(fixw(p)))
 # ---- hubs
 def hub(fn,title,sub,cats):
     p=head(f'{title} | مهارات النجاح',sub,fn,path=fn)
@@ -1065,23 +1095,89 @@ for _g in GUIDES:
 def _step(x):
     return re.sub(r'^[0-9]+[\.\)]\s*','',x)
 os.makedirs('m',exist_ok=True)
-def ep_write(vid,crumb,t=None):
+# خريطة كل صفحة حلقة: الفيديو -> الـcrumb + العنوان + بطاقة الدليل/النشاط + مجمّع «باقي الفيديوهات».
+# بنجهّزها كلها الأول عشان لينك أي فيديو جوه القسم يختار الصفحة الصح.
+_GMAP={}
+for _g in GUIDES:
+    for _x in _g['guides']:
+        _GMAP[_x['slug']]=_g['name']
+EP={}
+def _ep_add(vid,crumb,t,coll):
+    if not mv(vid): return
+    EP[vid]=dict(crumb=crumb,t=t,coll=coll)
+for a in MAP['activities']:
+    _pool=[v for g in a['groups'] for v in g['ids']]
+    _coll=dict(label='نشاط المشروع',name=a['name'],line=a.get('short') or a['desc'],
+               href=f'map-{a["slug"]}.html',pool=_pool)
+    for g in a['groups']:
+        for vid in g['ids']:
+            _ep_add(vid, f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>', None, _coll)
+for _gs,_gv in GV.get('guides',{}).items():
+    _pool=[x[0] for x in _gv['v']]+[v['id'] for v in sched_for_guide(_gs)]
+    _coll=dict(label='دليل النشاط',name=_gv['name'],
+               line='ضمن '+_GMAP.get(_gs,'خريطة مشروعك')+' — دليل عملي لأصحاب المشروعات.',
+               href=f'map-guide-{_gs}.html',pool=_pool)
+    for _id,_t in _gv['v']:
+        if _id in EP: continue
+        _ep_add(_id, f'<a href="map-guide-{_gs}.html">{E(_gv["name"])}</a>', _t, _coll)
+for _grp in GV.get('all',[]):
+    _coll=dict(label='القسم',name=_grp['name'],line='من قسم كل المشاريع',
+               href='map-all.html',pool=[x[0] for x in _grp['v']])
+    for _id,_t in _grp['v']:
+        if _id in EP: continue
+        _ep_add(_id, '<a href="map-all.html">كل المشاريع</a>', _t, _coll)
+for _v in SCHED:
+    if not _v.get('activity') or sched_state(_v)!='live': continue
+    if _v['id'] in EP: continue
+    _gs=_v['activity']
+    _pool=[x[0] for x in (GV.get('guides',{}).get(_gs) or {}).get('v',[])]+[v['id'] for v in sched_for_guide(_gs)]
+    _coll=dict(label='دليل النشاط',name=_v.get('activity_name') or _gs,
+               line='ضمن '+_GMAP.get(_gs,'خريطة مشروعك')+' — دليل عملي لأصحاب المشروعات.',
+               href=f'map-guide-{_gs}.html',pool=_pool)
+    _ep_add(_v['id'], f'<a href="map-guide-{_gs}.html">{E(_v.get("activity_name") or _gs)}</a>', _v['title'], _coll)
+def _ep_link(vid):
+    if vid in EP: return f'm/{vid}.html'
+    if os.path.exists(f'v/{vid}.html'): return f'v/{vid}.html'
+    return None
+def _ep_rel(vid,n=6):
+    out=[]
+    for x in EP[vid]['coll']['pool']:
+        if x==vid or x in out: continue
+        if not mv(x) or not _ep_link(x): continue
+        out.append(x)
+        if len(out)>=n: break
+    return out
+def rel_block(vid):
+    ids=_ep_rel(vid)
+    if not ids: return ''
+    cards=''
+    for x in ids:
+        cards+=(f'<a class="relcard" href="{_ep_link(x)}"><img src="https://i.ytimg.com/vi/{x}/mqdefault.jpg" '
+                f'alt="" loading="lazy" width="320" height="180"><span class="relt">{E(mv(x)["t"])}</span></a>')
+    return f'<h2 class="epsec">باقي فيديوهات نفس الموضوع</h2><div class="relgrid">{cards}</div>'
+def coll_card(vid):
+    c=EP[vid]['coll']
+    return (f'<a class="gcard" href="{c["href"]}"><span class="gcardtxt">'
+            f'<span class="gcardl">{c["label"]}</span>'
+            f'<b class="gcardn">{E(c["name"])}</b><span class="gcardd">{E(c["line"])}</span></span>'
+            f'<span class="gcardgo">افتح الصفحة ←</span></a>')
+def ep_write(vid):
     i=mv(vid)
-    if not i: return False
-    title=t or i['t']
+    if not i or vid not in EP: return False
+    e=EP[vid]
+    title=e['t'] or i['t']
     c=ep_content(vid)
     ttl=f"{title} | خريطة مشروعك"
     sumtxt=MAPTEXT.get(vid) or (' '.join(c['sum']) if c and c['sum'] else '')
     dsc=(sumtxt or title)[:150]
     ep=head(ttl,dsc,'map.html',base=True,path=f"m/{vid}.html",img=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
-    ep+=f'<main class="wrap epage"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="map.html">خريطة مشروعك</a> / {crumb} / <span>الحلقة</span></nav>'
+    ep+=f'<main class="wrap epage"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="map.html">خريطة مشروعك</a> / {e["crumb"]} / <span>الحلقة</span></nav>'
     ep+=f'<article class="epis"><h1>{E(title)}</h1>'
     if sumtxt:
         ep+=f'<div class="epsum"><b>الحل</b><p>{E(sumtxt)}</p></div>'
-    ep+=(f'<div class="epvideo" data-video="{vid}"><button type="button" class="epfacade" aria-label="شغّل الفيديو">'
+    ep+=(f'<div class="epvideo"><a class="epfacade" href="{url(i)}" target="_blank" rel="noopener noreferrer" aria-label="شاهد الحلقة على يوتيوب">'
          f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="{E(title)}" width="480" height="360">'
-         f'<span class="epplay" aria-hidden="true"></span></button>'
-         f'<noscript><a class="epnojs" href="{url(i)}" target="_blank" rel="noopener noreferrer">شاهد الحلقة على يوتيوب</a></noscript></div>')
+         f'<span class="epplay" aria-hidden="true"></span></a></div>')
     if not sumtxt:
         ep+='<p class="epnote">محتوى الحلقة التفصيلي لسه مش متاح. الفيديو نفسه فيه الشرح كامل.</p>'
     if c and c['key']:
@@ -1089,28 +1185,12 @@ def ep_write(vid,crumb,t=None):
     if c and c['steps']:
         ep+='<h2 class="epsec">الخطوات</h2><ol class="eplist">'+''.join('<li>'+E(_step(x))+'</li>' for x in c['steps'])+'</ol>'
     ep+='<div class="epcta"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span>'
-    ep+=f'<div class="epbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(SITE+f"m/{vid}.html",title,thumb(i),"مشاركة",cls="lg",aria="مشاركة الحلقة",site=SITE)}</div></div></article></main>'+foot()
-    w(f'm/{vid}.html',ep)
+    ep+=f'<div class="epbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(SITE+f"m/{vid}.html",title,thumb(i),"مشاركة",cls="lg",aria="مشاركة الحلقة",site=SITE)}</div></div></article>'
+    ep+=coll_card(vid)+rel_block(vid)+'</main>'+foot()
+    w(f'm/{vid}.html',withrelcss(ep))
     return True
-_epdone=set()
-for a in MAP['activities']:
-    for g in a['groups']:
-        for vid in g['ids']:
-            if ep_write(vid, f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>'):
-                _epdone.add(vid)
-for _gs,_gv in GV.get('guides',{}).items():
-    for _id,_t in _gv['v']:
-        if _id in _epdone: continue
-        if ep_write(_id, f'<a href="map-guide-{_gs}.html">{E(_gv["name"])}</a>', _t):
-            _epdone.add(_id)
-for _grp in GV.get('all',[]):
-    for _id,_t in _grp['v']:
-        if _id in _epdone: continue
-        if ep_write(_id, '<a href="map-all.html">كل المشاريع</a>', _t):
-            _epdone.add(_id)
-for _v in SCHED:
-    if not _v.get('activity') or sched_state(_v)!='live': continue
-    ep_write(_v['id'], f'<a href="map-guide-{_v["activity"]}.html">{E(_v.get("activity_name") or _v["activity"])}</a>', _v['title'])
+for _vid in EP:
+    ep_write(_vid)
 json.dump(dict(cnt=cnt,latest=[i['id'] for i in latestV+latestS],items=len(items),unt=UNT,shorts=len(allS)),open('/tmp/summary.json','w'))
 # ---- sitemap.xml: كل الصفحات المتولدة (تتجدد مع كل بناء)
 import glob as _glob
@@ -1127,3 +1207,4 @@ open('sitemap.xml','w',encoding='utf8').write('\n'.join(_sm)+'\n')
 print('sitemap urls',len(_locs))
 
 print(cnt,len(items),UNT,len(allS),[i['t'][:30] for i in latestV+latestS])
+
