@@ -45,6 +45,13 @@ GUIDECSS=('<style>'
  '.gfaq summary{font-weight:700;color:#12336f;cursor:pointer;list-style:none}'
  '.gfaq summary::-webkit-details-marker{display:none}'
  '.gfaq p{margin:8px 0 0;line-height:1.9;color:#33405c}'
+ '.ghero{display:grid;gap:10px;margin:14px 0}'
+ '.ghero .mcard{max-width:560px}'
+ '.gherl{font-size:13px;font-weight:800;color:#0e7c4a;background:#e9f8f0;border-radius:20px;padding:4px 12px;justify-self:start}'
+ '.gts{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:#0b57d0;background:#eef3ff;border-radius:8px;padding:5px 10px;text-decoration:none}'
+ '.gmore{margin:14px 0 0;font-size:14px;line-height:2;color:#33405c}'
+ '.gmore b{color:#12336f}'
+ '.gmore a{color:#0b57d0;text-decoration:none;white-space:nowrap}'
  '.gstart{background:linear-gradient(#12336f,#08204f);color:#fff;border-radius:16px;padding:16px 18px;margin:16px 0}'
  '.gstart b{display:block;font-size:15px;color:#ffd34d;margin-bottom:6px}'
  '.gstart p{margin:0;line-height:1.9}'
@@ -54,29 +61,41 @@ def withgcss(h):
                      '<link rel="stylesheet" href="assets/style.css">'+GUIDECSS,1)
 _AR_NUM='٠١٢٣٤٥٦٧٨٩'
 def _arn(n): return ''.join(_AR_NUM[int(d)] for d in str(n))
-def guide_content_html(slug,has_video=False):
+def _tsec(t):
+    try:
+        m_=re.match(r'^(\d+):(\d{1,2})(?::(\d{1,2}))?$',str(t).strip())
+        if not m_: return None
+        if m_.group(3): return int(m_.group(1))*3600+int(m_.group(2))*60+int(m_.group(3))
+        return int(m_.group(1))*60+int(m_.group(2))
+    except Exception:
+        return None
+def guide_content_html(slug):
     c=GC.get(slug)
-    if not c: return '',''
-    b=''
+    if not c: return '','',''
+    intro=''
     if c.get('intro'):
-        b+='<div class="gcintro">'+''.join(f'<p>{E(x)}</p>' for x in c['intro'])+'</div>'
+        intro='<div class="gcintro">'+''.join(f'<p>{E(x)}</p>' for x in c['intro'])+'</div>'
+    mid=''
     if c.get('items'):
-        b+='<div class="mapsec"><span class="bar"></span><h2>بنود عملية</h2></div><div class="gitems">'
+        mid+='<div class="mapsec"><span class="bar"></span><h2>بنود عملية</h2></div><div class="gitems">'
         for n,it in enumerate(c['items'],1):
-            b+=(f'<div class="gitem"><h3>{_arn(n)}. {E(it["title"])}</h3><p>{E(it["text"])}</p>'
-                f'<p class="gstep"><b>خطوة التنفيذ:</b> {E(it["step"])}</p></div>')
-        b+='</div>'
-    if has_video:
-        b+='<div class="mapsec"><span class="bar"></span><h2>الفيديوهات المرتبطة</h2></div>'
-    a=''
+            mid+=(f'<div class="gitem"><h3>{_arn(n)}. {E(it["title"])}</h3><p>{E(it["text"])}</p>'
+                  f'<p class="gstep"><b>خطوة التنفيذ:</b> {E(it["step"])}</p>')
+            _sec=_tsec(it.get('at')) if it.get('at') else None
+            if _sec is not None and it.get('vid'):
+                mid+=(f'<a class="gts" href="https://youtu.be/{it["vid"]}?t={_sec}" target="_blank" '
+                      f'rel="noopener noreferrer">شوف الجزء ده في الفيديو {E(it["at"])}</a>')
+            mid+='</div>'
+        mid+='</div>'
     if c.get('start'):
-        a+=f'<div class="gstart"><b>ابدأ بخطوة</b><p>{E(c["start"])}</p></div>'
+        mid+=f'<div class="gstart"><b>ابدأ بخطوة</b><p>{E(c["start"])}</p></div>'
+    faqs=''
     if c.get('faqs'):
-        a+='<div class="mapsec"><span class="bar"></span><h2>أسئلة شائعة</h2></div><div class="gfaqs">'
+        faqs='<div class="mapsec"><span class="bar"></span><h2>أسئلة شائعة</h2></div><div class="gfaqs">'
         for q in c['faqs']:
-            a+=f'<details class="gfaq"><summary>{E(q["q"])}</summary><p>{E(q["a"])}</p></details>'
-        a+='</div>'
-    return b,a
+            faqs+=f'<details class="gfaq"><summary>{E(q["q"])}</summary><p>{E(q["a"])}</p></details>'
+        faqs+='</div>'
+    return intro,mid,faqs
 SCHED_CAT={v['id']:v['cat'] for v in SCHED if v.get('cat') in CATS}
 items=[]; seen=set()
 for f,k in (('videos.json','V'),('shorts.json','S')):
@@ -1128,19 +1147,34 @@ for _g in GUIDES:
         _sch=sched_for_guide(_x['slug'])
         _gdesc=_x.get('desc')
         _hasv=bool(_gv.get('v') or _sch)
-        _gb,_ga=guide_content_html(_x['slug'],_hasv)
-        if _gv.get('v'):
-            _body=(f'<p class="gvline">{vcount(len(_gv["v"])+len(_sch))} في الدليل ده</p>'
-                   f'<div class="mgrid">'+''.join(mcard(v,t) for v,t in _gv['v'])+guide_extra(_sch)+'</div>')
-        elif _sch:
-            _body=(f'<p class="gvline">{vcount(len(_sch))} في الدليل ده</p>'
-                   f'<div class="mgrid">'+guide_extra(_sch)+'</div>')
-        elif _gb:
-            _body=''
+        _gi,_gm,_gf=guide_content_html(_x['slug'])
+        _vl=[]
+        for _s in _sch:
+            _vl.append((_s['id'], _s.get('title') or (mv(_s['id']) or {}).get('t') or '', _s['at'], sched_state(_s)=='live'))
+        for _v,_t in _gv.get('v',[]):
+            _vl.append((_v,_t,None,True))
+        _wd=[z for z in _vl if z[2]]
+        _wd.sort(key=lambda z:z[2],reverse=True)
+        _vl=_wd+[z for z in _vl if not z[2]]
+        _hero=''
+        _rest=''
+        if _vl:
+            _hid,_ht,_hat,_hlive=_vl[0]
+            _lab='أحدث فيديو' if _hat else 'الفيديو الأساسي'
+            _hero=('<div class="ghero"><span class="gherl">'+_lab+'</span>'+mcard(_hid,_ht)+'</div>')
+            _others=[z for z in _vl[1:]]
+            if _others:
+                _rest=('<p class="gmore"><b>باقي فيديوهات الدليل:</b> '
+                       +' · '.join(f'<a href="{("m/"+z[0]+".html") if z[3] else ("https://youtu.be/"+z[0])}">{E(z[1])}</a>' for z in _others)
+                       +'</p>')
+        if _gi:
+            _body=_gi+_hero+_gm+_gf+_rest
+        elif _vl:
+            _body=(f'<p class="gvline">{vcount(len(_vl))} في الدليل ده</p>'
+                   f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')
         else:
             _body=(_gcard(_x)+
                    '<p class="epnote">محتوى الدليل التفصيلي لسه بيتجهّز. هيتضاف هنا أول ما يكون جاهز.</p>')
-        _body=_gb+_body+_ga
         if _gdesc:
             _body='<p class="gintro">'+E(_gdesc)+'</p>'+_body
         _h+=(f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / '
@@ -1149,7 +1183,7 @@ for _g in GUIDES:
              f'<span class="mcount">{E(_g["name"])}</span></div>'
              +_body
              +f'<a class="nextp" href="map.html"><b>← رجوع لخريطة مشروعك</b></a></main>'+foot())
-        w(_p,withgcss(_h) if _gb else _h)
+        w(_p,withgcss(_h) if _gi else _h)
 # ---- أنشطة قسم التطوير الذاتي: بتظهر جوه صفحة القسم نفسها (self-growth.html)
 _sgacts=[a for a in MAP['activities'] if a.get('parent')]
 if _sgacts:
