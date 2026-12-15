@@ -1078,7 +1078,7 @@ mp+=''.join(f'<p>{p}</p>' for p in MAPINTRO)
 mp+='<p class="topfilter"><a class="btn ghost" href="filter.html">كل الفيديوهات (١٧٦) — فلتر</a></p>'
 _gp=[]
 for _g in GUIDES:
-    _links=''.join(f'<li><a href="map-guide-{x["slug"]}.html">{E(x["name"])}</a></li>' for x in _g['guides'])
+    _links=''.join(f'<li><a href="map-guide-{x["slug"]}.html">{E(x["name"])}</a></li>' for x in _g['guides'] if not x.get('hidden'))
     _gp.append('<details class="agrp"><summary><span class="agrpt">'+E(_g["name"])+'</span>'
                '<svg class="chev" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'
                '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" '
