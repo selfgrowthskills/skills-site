@@ -958,7 +958,7 @@ def map_share(path,title,img):
 def act_count(a):
     if a['slug']=='all' and GV.get('all'):
         return sum(len(g['v']) for g in GV['all'])
-    return mapgen.count(a)
+    return mapgen.count(a)+len(sched_for_guide(a['slug']))
 def acard(a):
     cov=map_cover(a); img=(f'https://i.ytimg.com/vi/{cov}/hqdefault.jpg' if cov else 'assets/og.jpg')
     return (f'<div class="mcard act"><a class="mlink" href="map-{a["slug"]}.html">'
@@ -1042,7 +1042,7 @@ _dd=('<details class="actdd"><summary aria-haspopup="true">الأنشطة'
      '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
      '</summary><div class="actddpanel">'+''.join(_gp)+'</div></details>')
 _used=set(x.get('activity') for _g2 in GUIDES for x in _g2['guides'] if x.get('activity'))
-_rest=''.join(acard(a) for a in MAP['activities'] if a['slug'] not in _used)
+_rest=''.join(acard(a) for a in MAP['activities'] if a['slug'] not in _used and not a.get('parent'))
 mp+='</div></section><section class="wrap mapbody"><div class="mapsec" id="acts" style="scroll-margin-top:80px"><span class="bar"></span><h2>حدد نشاط مشروعك</h2>'+_dd+'</div>'
 if _rest: mp+='<div class="agrid">'+_rest+'</div>'
 mp+='<p class="note">القسم بيزيد كل ما ينزل فيديو جديد على القناة يخص نشاط جديد.</p></section></main>'
@@ -1056,6 +1056,7 @@ for a in MAP['activities']:
         if not ids: continue
         if g.get('title'): inner+=f'<div class="mapsec"><span class="bar"></span><h2>{E(g["title"])}</h2></div>'
         inner+='<div class="mgrid">'+''.join(mcard(v) for v in ids)+'</div>'
+    if a['slug']!='all': inner+=guide_extra(sched_for_guide(a['slug']))
     ap+=f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="map.html">خريطة مشروعك</a> / <span>{E(a["name"])}</span></nav>'
     _cnt=act_count(a)
     if a['slug']=='all' and GV.get('all'):
@@ -1094,6 +1095,15 @@ for _g in GUIDES:
              +_body
              +f'<a class="nextp" href="map.html"><b>← رجوع لخريطة مشروعك</b></a></main>'+foot())
         w(_p,_h)
+# ---- أنشطة قسم التطوير الذاتي: بتظهر جوه صفحة القسم نفسها (self-growth.html)
+_sgacts=[a for a in MAP['activities'] if a.get('parent')]
+if _sgacts:
+    _ins=('<h2 class="sec"><span>أنشطة القسم</span></h2><div class="agrid">'
+          +''.join(acard(a) for a in _sgacts)+'</div>')
+    _sgp=open('self-growth.html',encoding='utf8').read()
+    _mark='<h2 class="sec"><span>أحدث الفيديوهات</span></h2>'
+    assert _mark in _sgp
+    w('self-growth.html',_sgp.replace(_mark,_ins+_mark,1))
 # ---- صفحات الحلقات
 def _step(x):
     return re.sub(r'^[0-9]+[\.\)]\s*','',x)
@@ -1108,13 +1118,18 @@ EP={}
 def _ep_add(vid,crumb,t,coll):
     if not mv(vid): return
     EP[vid]=dict(crumb=crumb,t=t,coll=coll)
+def _acrumb(a):
+    c=f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>'
+    p=a.get('parent')
+    if p: c=f'<a href="{p["href"]}">{E(p["name"])}</a> / '+c
+    return c
 for a in MAP['activities']:
     _pool=[v for g in a['groups'] for v in g['ids']]
     _coll=dict(label='نشاط المشروع',name=a['name'],line=a.get('short') or a['desc'],
                href=f'map-{a["slug"]}.html',pool=_pool)
     for g in a['groups']:
         for vid in g['ids']:
-            _ep_add(vid, f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>', None, _coll)
+            _ep_add(vid, _acrumb(a), None, _coll)
 _GPOOL={}
 for _g in GUIDES:
     _gids=[]
@@ -1139,6 +1154,7 @@ for _grp in GV.get('all',[]):
         _ep_add(_id, '<a href="map-all.html">كل المشاريع</a>', _t, _coll)
 for _v in SCHED:
     if not _v.get('activity') or sched_state(_v)!='live': continue
+    if any(_a['slug']==_v['activity'] for _a in MAP['activities']): continue
     if _v['id'] in EP: continue
     _gs=_v['activity']
     _pool=[x[0] for x in (GV.get('guides',{}).get(_gs) or {}).get('v',[])]+[v['id'] for v in sched_for_guide(_gs)]
