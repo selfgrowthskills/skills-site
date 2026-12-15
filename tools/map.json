@@ -81,6 +81,57 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "focus",
+   "name": "التركيز والوقت والعادات",
+   "short": "تركيز ووقت وعادات يومية",
+   "desc": "فيديوهات عن التركيز في زمن التشتت، وإزاي تستعيد انتباهك، وتبني عادات وروتين بيومك يفرق في شغلك وحياتك.",
+   "parent": {
+    "slug": "selfdev",
+    "name": "التطوير الذاتي",
+    "href": "self-growth.html"
+   },
+   "groups": [
+    {
+     "title": "",
+     "key": "",
+     "ids": [
+      "APnoLHppZTw",
+      "z6t9yzEi1Hg",
+      "q51b_miXw60",
+      "wbEtU3A-dfk",
+      "B22QHRT3hHk",
+      "u9Ony3g1qyA",
+      "4g-4Efm685c",
+      "EqT3srRMii0",
+      "ziUuYE3WPM8",
+      "9euCGgvgNbQ",
+      "sMoi1oefAPU",
+      "CaXFQ0TLMEU",
+      "X1eqA83QcyA",
+      "hzU8DO-Qajw",
+      "3FoAQl2ee7w",
+      "PI_OUYXBTqI"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "investing",
+   "name": "الاستثمار وبناء الثروة",
+   "short": "استثمار وفلوس على المدى الطويل",
+   "desc": "فيديوهات عن الاستثمار وبناء الثروة: إزاي تفكر في فلوسك على المدى الطويل، وتستثمر في نفسك وفي مستقبلك.",
+   "groups": [
+    {
+     "title": "",
+     "key": "",
+     "ids": [
+      "l4_Ck7oEO7g",
+      "8QNsU7cbwTM"
+     ]
+    }
+   ]
   }
  ]
 }
