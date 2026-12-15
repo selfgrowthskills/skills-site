@@ -1,6 +1,37 @@
 {
  "activities": [
   {
+   "slug": "health-balance",
+   "name": "الصحة والتوازن في رحلة النجاح",
+   "short": "صحتك وتوازنك مع شغلك",
+   "desc": "فيديوهات عن إنك تنجح في شغلك من غير ما تدفع التمن من صحتك ونومك ووقتك مع أهلك: الحدود، والتركيز، والنوم، والتوازن.",
+   "parent": {
+    "slug": "selfdev",
+    "name": "التطوير الذاتي",
+    "href": "self-growth.html"
+   },
+   "groups": [
+    {
+     "title": "",
+     "key": "",
+     "ids": [
+      "uIAdjw9vS-Q",
+      "pnqYRR7fmhY",
+      "5wULkJoahJQ",
+      "VlCMYkzzfmE",
+      "uPU57R-XbZc",
+      "kC988NTWxWw",
+      "ekblwh558ac",
+      "EqT3srRMii0",
+      "APnoLHppZTw",
+      "CaXFQ0TLMEU",
+      "z6t9yzEi1Hg",
+      "hzU8DO-Qajw"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "realestate",
    "name": "العقارات",
    "short": "مكتب أو وسيط عقاري وبيع الشقق",
