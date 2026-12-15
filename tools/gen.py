@@ -1049,7 +1049,8 @@ mp+='<p class="note">القسم بيزيد كل ما ينزل فيديو جدي�
 mp+='<script>(function(){if(location.hash!==\'#acts\')return;var d=document.querySelector(\'.actdd\');if(d)d.open=true;var t=document.getElementById(\'acts\');if(t)t.scrollIntoView();})();</script>'+foot()
 w('map.html',mp)
 for a in MAP['activities']:
-    ap=head(f"{a['name']} | خريطة مشروعك",a['desc'],'map.html',path=f"map-{a['slug']}.html")
+    _pa=a.get('parent')
+    ap=head(f"{a['name']} | {_pa['name'] if _pa else 'خريطة مشروعك'}",a['desc'],(_pa['href'] if _pa else 'map.html'),path=f"map-{a['slug']}.html")
     inner=''
     for g in a['groups']:
         ids=[v for v in g['ids'] if mv(v)]
@@ -1057,7 +1058,8 @@ for a in MAP['activities']:
         if g.get('title'): inner+=f'<div class="mapsec"><span class="bar"></span><h2>{E(g["title"])}</h2></div>'
         inner+='<div class="mgrid">'+''.join(mcard(v) for v in ids)+'</div>'
     if a['slug']!='all': inner+=guide_extra(sched_for_guide(a['slug']))
-    ap+=f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="map.html">خريطة مشروعك</a> / <span>{E(a["name"])}</span></nav>'
+    _pc=(f'<a href="{_pa["href"]}">{E(_pa["name"])}</a> / ' if _pa else '<a href="map.html">خريطة مشروعك</a> / ')
+    ap+=f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / '+_pc+f'<span>{E(a["name"])}</span></nav>'
     _cnt=act_count(a)
     if a['slug']=='all' and GV.get('all'):
         inner=''
@@ -1115,21 +1117,18 @@ for _g in GUIDES:
     for _x in _g['guides']:
         _GMAP[_x['slug']]=_g['name']
 EP={}
-def _ep_add(vid,crumb,t,coll):
+def _ep_add(vid,crumb,t,coll,parent=None):
     if not mv(vid): return
-    EP[vid]=dict(crumb=crumb,t=t,coll=coll)
+    EP[vid]=dict(crumb=crumb,t=t,coll=coll,parent=parent)
 def _acrumb(a):
-    c=f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>'
-    p=a.get('parent')
-    if p: c=f'<a href="{p["href"]}">{E(p["name"])}</a> / '+c
-    return c
+    return f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>'
 for a in MAP['activities']:
     _pool=[v for g in a['groups'] for v in g['ids']]
     _coll=dict(label='نشاط المشروع',name=a['name'],line=a.get('short') or a['desc'],
                href=f'map-{a["slug"]}.html',pool=_pool)
     for g in a['groups']:
         for vid in g['ids']:
-            _ep_add(vid, _acrumb(a), None, _coll)
+            _ep_add(vid, _acrumb(a), None, _coll, a.get('parent'))
 _GPOOL={}
 for _g in GUIDES:
     _gids=[]
@@ -1202,11 +1201,13 @@ def ep_write(vid):
     e=EP[vid]
     title=e['t'] or i['t']
     c=ep_content(vid)
-    ttl=f"{title} | خريطة مشروعك"
+    _pp=e.get('parent')
+    ttl=f"{title} | {_pp['name'] if _pp else 'خريطة مشروعك'}"
     sumtxt=MAPTEXT.get(vid) or (' '.join(c['sum']) if c and c['sum'] else '')
     dsc=(sumtxt or title)[:150]
-    ep=head(ttl,dsc,'map.html',base=True,path=f"m/{vid}.html",img=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
-    ep+=f'<main class="wrap epage"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="map.html">خريطة مشروعك</a> / {e["crumb"]} / <span>الحلقة</span></nav>'
+    ep=head(ttl,dsc,(_pp['href'] if _pp else 'map.html'),base=True,path=f"m/{vid}.html",img=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
+    _pc=(f'<a href="{_pp["href"]}">{E(_pp["name"])}</a> / ' if _pp else '<a href="map.html">خريطة مشروعك</a> / ')
+    ep+=f'<main class="wrap epage"><nav class="crumb"><a href="index.html">الرئيسية</a> / '+_pc+f'{e["crumb"]} / <span>الحلقة</span></nav>'
     ep+=f'<article class="epis"><h1>{E(title)}</h1>'
     if sumtxt:
         ep+=f'<div class="epsum"><b>الحل</b><p>{E(sumtxt)}</p></div>'
