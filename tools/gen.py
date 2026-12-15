@@ -22,7 +22,7 @@ CATINFO={
 COL={'money':'#f5b014','success':'#f97316','stocks':'#16a34a','time':'#0ea5e9','sales':'#ec4899','psych':'#8b5cf6','mgmt':'#0891b2','realestate':'#ca8a04'}
 ORDER=['money','success','stocks','time','sales','psych','mgmt','realestate']
 # كروت إضافية مثبّتة في أول قسم: الفيديو بيفضل في قسمه الأساسي وبيظهر كمان أول كارت هنا
-PIN={'success':['ZI2vdN_ViM0']}
+PIN={}
 FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
 DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json'))}
@@ -272,7 +272,8 @@ def vcount(n):
     if 3<=n<=10: return f'{n} فيديوهات'
     return f'{n} فيديو'
 def w(name,s): open(name,'w',encoding='utf8').write(fixw(s))
-TV,TS=NV,NS
+TV=sum(1 for i in items if i['k']=='V')
+TS=sum(1 for i in items if i['k']=='S')
 feat=[('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="26" r="16" stroke="#e11d48"/><circle cx="22" cy="26" r="9" stroke="#f97316"/><circle cx="22" cy="26" r="3" fill="#e11d48" stroke="none"/><path d="M22 26 40 8M34 8h6v6" stroke="#0d2257"/></svg>','تحقيق التوازن<br>بين العمل والحياة'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 33c0-3-5-6-5-12a12 12 0 0 1 24 0c0 6-5 9-5 12z" fill="#fde047" stroke="#f59e0b"/><path d="M18 39h12M20 44h8" stroke="#0d2257"/><path d="M24 3v3M7 9l2 2M41 9l-2 2" stroke="#f59e0b"/></svg>','أفكار ملهمة<br>للحياة الأفضل'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="28" width="8" height="14" rx="1.500" fill="#4ade80"/><rect x="20" y="20" width="8" height="22" rx="1.500" fill="#22c55e"/><rect x="34" y="10" width="8" height="32" rx="1.500" fill="#16a34a"/><path d="M6 20 20 10l8 5 14-10" stroke="#0d2257" stroke-width="3"/></svg>','تطوير المهارات<br>وبناء القدرات'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="#fbbf24" stroke="#d97706"/><path d="M14 10H7v4a7 7 0 0 0 7 7M34 10h7v4a7 7 0 0 1-7 7" stroke="#d97706"/><path d="M24 28v7M16 42h16M18 35h12v7H18z" fill="#fbbf24" stroke="#d97706"/></svg>','خطوات بسيطة<br>لتحقيق النجاح'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l8-6 10 4 6-2 8 4 8 2v10l-8 2" stroke="#1d4ed8"/><path d="M4 18v12l8 2 8 8 4-2 4 4 5-3-2-4" stroke="#0d2257" fill="#bfdbfe"/><path d="M22 16l6 8a4 4 0 0 1-6 5l-6-6" stroke="#1d4ed8"/></svg>','نصائح عملية<br>لتطبيقها في حياتك')]
 # ---- مساعدك الشخصي: شريط تحت الهيدر + زر عائم (فكرة ٣)
 AST_CSS='''<style>
@@ -340,10 +341,11 @@ def tabs(c):
 for c in ORDER:
     n,_=CATINFO[c]; vs,ss,grid=tabs(c)
     _sch=sched_for_cat(c)
-    _nv=len(vs)+len(_sch)
+    _nv=cnt[c]['V']
+    _nvline=vcount(_nv)+((f' · {vcount(len(_sch))} قريب') if _sch else '')
     p=head(f'{n} | مهارات النجاح',f'مقاطع {n} من قناة مهارات النجاح على يوتيوب.','',path=f'cat-{c}.html')
     p+=f'''<main class="wrap catpage" style="--c:{COL[c]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <span>{n}</span></nav>
-<div class="chead"><img src="assets/cat-{c}.jpg" alt="" width="433" height="272"><div><h1>{n}</h1><p>{vcount(_nv)} · {len(ss)} شورت</p></div></div>
+<div class="chead"><img src="assets/cat-{c}.jpg" alt="" width="433" height="272"><div><h1>{n}</h1><p>{_nvline} · {len(ss)} شورت</p></div></div>
 <div class="tabs" role="tablist"><button class="tab on" data-tab="v{c}" role="tab">الفيديوهات ({_nv})</button><button class="tab" data-tab="s{c}" role="tab">الشورتس ({len(ss)})</button></div>
 <div class="panel" id="pv{c}">{grid(vs,'v'+c,'',cat_extra(_sch))}</div><div class="panel" id="ps{c}" hidden>{grid(ss,'s'+c,'shorts')}</div>
 </main>'''+foot()
