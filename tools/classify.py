@@ -14,6 +14,7 @@ RULES=[
 OVERRIDE_TITLES=[
  ('الحياة ليها قوانين','psych'),
  ('أسرار إدارة النوادي الرياضية','sales'),
+ ('مشروعك الحقيقي','success'),
 ]
 def cat_of(t):
     _t=re.sub(r'\s+',' ',t).strip()
