@@ -1112,9 +1112,16 @@ for a in MAP['activities']:
     for g in a['groups']:
         for vid in g['ids']:
             _ep_add(vid, f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>', None, _coll)
+_GPOOL={}
+for _g in GUIDES:
+    _gids=[]
+    for _x in _g['guides']:
+        _gids+=[r[0] for r in ((GV.get('guides',{}).get(_x['slug']) or {}).get('v') or [])]+[s['id'] for s in sched_for_guide(_x['slug'])]
+    for _x in _g['guides']:
+        _GPOOL[_x['slug']]=_gids
 for _gs,_gv in GV.get('guides',{}).items():
     _pool=[x[0] for x in _gv['v']]+[v['id'] for v in sched_for_guide(_gs)]
-    _coll=dict(label='دليل النشاط',name=_gv['name'],
+    _coll=dict(label='دليل النشاط',name=_gv['name'],group_pool=_GPOOL.get(_gs,[]),
                line='ضمن '+_GMAP.get(_gs,'خريطة مشروعك')+' — دليل عملي لأصحاب المشروعات.',
                href=f'map-guide-{_gs}.html',pool=_pool)
     for _id,_t in _gv['v']:
@@ -1122,7 +1129,8 @@ for _gs,_gv in GV.get('guides',{}).items():
         _ep_add(_id, f'<a href="map-guide-{_gs}.html">{E(_gv["name"])}</a>', _t, _coll)
 for _grp in GV.get('all',[]):
     _coll=dict(label='القسم',name=_grp['name'],line='من قسم كل المشاريع',
-               href='map-all.html',pool=[x[0] for x in _grp['v']])
+               href='map-all.html',pool=[x[0] for x in _grp['v']],
+               group_pool=[r[0] for _q in GV.get('all',[]) for r in _q['v']])
     for _id,_t in _grp['v']:
         if _id in EP: continue
         _ep_add(_id, '<a href="map-all.html">كل المشاريع</a>', _t, _coll)
@@ -1131,7 +1139,7 @@ for _v in SCHED:
     if _v['id'] in EP: continue
     _gs=_v['activity']
     _pool=[x[0] for x in (GV.get('guides',{}).get(_gs) or {}).get('v',[])]+[v['id'] for v in sched_for_guide(_gs)]
-    _coll=dict(label='دليل النشاط',name=_v.get('activity_name') or _gs,
+    _coll=dict(label='دليل النشاط',group_pool=_GPOOL.get(_gs,[]),name=_v.get('activity_name') or _gs,
                line='ضمن '+_GMAP.get(_gs,'خريطة مشروعك')+' — دليل عملي لأصحاب المشروعات.',
                href=f'map-guide-{_gs}.html',pool=_pool)
     _ep_add(_v['id'], f'<a href="map-guide-{_gs}.html">{E(_v.get("activity_name") or _gs)}</a>', _v['title'], _coll)
@@ -1140,13 +1148,21 @@ def _ep_link(vid):
     if os.path.exists(f'v/{vid}.html'): return f'v/{vid}.html'
     return None
 def _ep_rel(vid,n=6):
+    c=EP[vid]['coll']
     out=[]
-    for x in EP[vid]['coll']['pool']:
-        if x==vid or x in out: continue
-        if not mv(x) or not _ep_link(x): continue
-        out.append(x)
-        if len(out)>=n: break
-    return out
+    def _fill(pool):
+        for x in (pool or []):
+            if x==vid or x in out: continue
+            if not mv(x) or not _ep_link(x): continue
+            out.append(x)
+            if len(out)>=n: return True
+        return False
+    if _fill(c['pool']): return out
+    if _fill(c.get('group_pool')): return out
+    _c=(byid.get(vid) or {}).get('c')
+    if _c:
+        _fill([i['id'] for i in items if i['k']=='V' and i['c']==_c and i['id'] in DESC])
+    return out[:n]
 def rel_block(vid):
     ids=_ep_rel(vid)
     if not ids: return ''
