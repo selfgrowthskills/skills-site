@@ -1268,7 +1268,7 @@ _sp+=_SPCSS
 _sp+='<main class="wrap spage"><h1>ابحث في الفيديوهات</h1>'
 _sp+='<form class="sform" id="f" role="search" action="search.html" method="get"><input id="q" name="q" type="search" placeholder="اكتب كلمة… مثال: الثقة بالنفس" aria-label="ابحث في الفيديوهات" autocomplete="off"><button type="submit">ابحث</button></form>'
 _sp+='<p class="scnt" id="cnt" aria-live="polite"></p><ul class="sres" id="res"></ul>'
-_sp+=f'<p class="note">البحث بيدوّر في عناوين ووصف {vcount(len(_SIDX))} فيديو على الموقع.</p></main>'
+_sp+=f'<p class="note">البحث بيدوّر في عناوين ووصف {vcount(len(_SIDX))} على الموقع.</p></main>'
 _sp+=_SPJS+foot()
 w('search.html',_sp)
 
