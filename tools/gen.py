@@ -125,7 +125,7 @@ def shbtn(u,t,img=None,label='مشاركة',cls='',aria=None,site=None):
       +f' aria-label="{E(aria)}">{SHARE_ICON}'
       +(f'<span>{E(label)}</span>' if label else '')+'</button>')
 SITE_SHARE=shbtn(SITE,'مهارات النجاح',SITE+'assets/logo.png',None,'icon','مشاركة الموقع')
-NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','ابدأ من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('search.html','البحث'),('about.html','من نحن')]
+NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','ابدأ من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('about.html','من نحن')]
 def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype='website'):
     BASE='<base href="../">' if base else ''
     CANON=SITE+path if path else SITE
@@ -170,7 +170,7 @@ def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype
 def foot():
     return f'''<footer class="foot"><div class="wrap fbar">
 <div class="fbrand"><img src="assets/logo.png" alt="" width="46" height="46"><strong>النجاح ... طريقك للنجاح</strong></div>
-<nav class="flinks"><a href="index.html">الرئيسية</a><a href="about.html">من نحن</a><a href="faq.html">الأسئلة الشائعة</a><a href="privacy.html">سياسة الخصوصية</a></nav>
+<nav class="flinks"><a href="index.html">الرئيسية</a><a href="search.html">البحث</a><a href="about.html">من نحن</a><a href="faq.html">الأسئلة الشائعة</a><a href="privacy.html">سياسة الخصوصية</a></nav>
 </div><p class="copy">© {datetime.date.today().year} مهارات النجاح</p></footer>
 <script src="assets/app.js" defer></script>
 <script data-goatcounter="https://skillsself.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
