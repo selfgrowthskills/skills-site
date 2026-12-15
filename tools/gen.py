@@ -125,7 +125,7 @@ def shbtn(u,t,img=None,label='مشاركة',cls='',aria=None,site=None):
       +f' aria-label="{E(aria)}">{SHARE_ICON}'
       +(f'<span>{E(label)}</span>' if label else '')+'</button>')
 SITE_SHARE=shbtn(SITE,'مهارات النجاح',SITE+'assets/logo.png',None,'icon','مشاركة الموقع')
-NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','ابدأ من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('about.html','من نحن')]
+NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','ابدأ من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('search.html','البحث'),('about.html','من نحن')]
 def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype='website'):
     BASE='<base href="../">' if base else ''
     CANON=SITE+path if path else SITE
@@ -1072,9 +1072,10 @@ def _gcard(x):
 for _g in GUIDES:
     for _x in _g['guides']:
         _p='map-guide-%s.html'%_x['slug']
-        _h=head(f"{_x['name']} | خريطة مشروعك",_x['name']+' ضمن '+_g['name']+' — دليل عملي لأصحاب المشروعات.','map.html',path=_p)
+        _h=head(f"{_x['name']} | خريطة مشروعك",(_x.get('desc') or (_x['name']+' ضمن '+_g['name']+' — دليل عملي لأصحاب المشروعات.')),'map.html',path=_p)
         _gv=GV.get('guides',{}).get(_x['slug']) or {}
         _sch=sched_for_guide(_x['slug'])
+        _gdesc=_x.get('desc')
         if _gv.get('v'):
             _body=(f'<p class="gvline">{vcount(len(_gv["v"])+len(_sch))} في الدليل ده</p>'
                    f'<div class="mgrid">'+''.join(mcard(v,t) for v,t in _gv['v'])+guide_extra(_sch)+'</div>')
@@ -1084,6 +1085,8 @@ for _g in GUIDES:
         else:
             _body=(_gcard(_x)+
                    '<p class="epnote">محتوى الدليل التفصيلي لسه بيتجهّز. هيتضاف هنا أول ما يكون جاهز.</p>')
+        if _gdesc:
+            _body='<p class="gintro">'+E(_gdesc)+'</p>'+_body
         _h+=(f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / '
              f'<a href="map.html">خريطة مشروعك</a> / <span>{E(_g["name"])}</span> / <span>{E(_x["name"])}</span></nav>'
              f'<div class="acthead"><h1>{E(_x["name"])}</h1>'
@@ -1207,6 +1210,68 @@ def ep_write(vid):
     return True
 for _vid in EP:
     ep_write(_vid)
+# ---- صفحة البحث: فهرس JSON مدمج + بحث client-side (يشتغل على GitHub Pages من غير سيرفر)
+_SIDX=[]
+for _i in items:
+    if _i['k']!='V': continue
+    _vid=_i['id']
+    if _vid in EP: _u=f'm/{_vid}.html'
+    elif os.path.exists(f'v/{_vid}.html'): _u=f'v/{_vid}.html'
+    else: continue
+    _d=' '.join((DESC.get(_vid) or '').split())[:280]
+    _SIDX.append([_i['t'],_u,_d])
+_SPCSS=('<style>'
+ '.spage{max-width:820px}'
+ '.spage h1{font-size:32px;margin:6px 0 14px}'
+ '.sform{display:flex;gap:8px;margin:0 0 10px}'
+ '.sform input{flex:1;min-width:0;font:inherit;font-size:17px;padding:14px 16px;border:1px solid #c7d6ef;border-radius:14px;background:#fff;color:#0d2257}'
+ '.sform input:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px #1d4ed822}'
+ '.sform button{font:inherit;font-weight:800;font-size:16px;padding:0 20px;border:0;border-radius:14px;background:#0d2257;color:#fff;cursor:pointer}'
+ '.scnt{margin:6px 0 14px;font-size:14px;color:#3b5a92;font-weight:700;min-height:20px}'
+ '.sres{list-style:none;margin:0;padding:0}'
+ '.sres li{margin:0 0 10px}'
+ '.sres a{display:block;background:#fff;border:1px solid #e2eaf6;border-radius:14px;padding:13px 15px;text-decoration:none;color:inherit}'
+ '.sres a:hover,.sres a:focus-visible{border-color:#9fbcf0;box-shadow:0 6px 16px #0d22571a}'
+ '.st{display:block;font-size:16px;font-weight:800;line-height:1.6;color:#12233f}'
+ '.sd{display:block;margin-top:4px;font-size:13.5px;line-height:1.7;color:#5a6b85}'
+ '.sempty{background:#f1f5fb;border:1px dashed #c7d6ef;border-radius:12px;padding:14px;color:#41536f;font-size:15px}'
+ '@media(max-width:620px){.spage h1{font-size:26px}.sform input{font-size:16px;padding:13px 14px}.sform button{padding:0 16px;font-size:15px}.st{font-size:15px}.sd{font-size:13px}}'
+ '</style>')
+_SPJS=('<script>var IDX='+json.dumps(_SIDX,ensure_ascii=False).replace('</','<\\/')+';'
+ '(function(){'
+ 'var inp=document.getElementById("q"),out=document.getElementById("res"),cnt=document.getElementById("cnt");'
+ 'var mm=location.search.match(/[?&]q=([^&]*)/);if(mm){inp.value=decodeURIComponent(mm[1].replace(/\+/g," "))}'
+ 'function n(s){return String(s||"").toLowerCase().replace(/[\\u0623\\u0625\\u0622\\u0671]/g,"\\u0627").replace(/\\u0649/g,"\\u064A").replace(/\\u0629/g,"\\u0647").replace(/[\\u064B-\\u0652\\u0670\\u0640]/g,"")}'
+ 'var N=IDX.map(function(r){return [n(r[0]),n(r[2])]});'
+ 'function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]})}'
+ 'function run(){'
+ 'var terms=n(inp.value).split(/\\s+/).filter(Boolean);'
+ 'if(!terms.length){out.innerHTML="";cnt.textContent="";return}'
+ 'var hits=[];'
+ 'for(var i=0;i<IDX.length;i++){var hay=N[i][0]+" "+N[i][1],ok=true;'
+ 'for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){ok=false;break}}'
+ 'if(ok)hits.push(IDX[i])}'
+ 'if(!hits.length&&terms.length>1){for(var i2=0;i2<IDX.length;i2++){var h2=N[i2][0]+" "+N[i2][1];for(var j2=0;j2<terms.length;j2++){if(h2.indexOf(terms[j2])>=0){hits.push(IDX[i2]);break}}}'
+ 'cnt.textContent=hits.length?(hits.length+" نتيجة قريبة"):"";}'
+ 'else{cnt.textContent=hits.length?(hits.length+" نتيجة"):"";}'
+ 'if(!hits.length){out.innerHTML="<li><div class=\\"sempty\\">مفيش فيديو فيه الكلمة دي. جرب كلمة أقصر أو مرادف تاني.</div></li>";return}'
+ 'out.innerHTML=hits.slice(0,40).map(function(r){'
+ 'return "<li><a href=\\""+r[1]+"\\"><span class=\\"st\\">"+esc(r[0])+"</span>"+(r[2]?"<span class=\\"sd\\">"+esc(r[2])+"</span>":"")+"</a></li>"}).join("");'
+ 'if(hits.length>40)cnt.textContent=hits.length+" نتيجة — بنعرض أول 40";'
+ '}'
+ 'inp.addEventListener("input",run);'
+ 'document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();run()});'
+ 'if(inp.value)run();'
+ '})();</script>')
+_sp=head('البحث في فيديوهات الموقع | مهارات النجاح','ابحث في عناوين ووصف فيديوهات قناة مهارات النجاح، والنتايج بتفتح صفحة الفيديو.','search.html',path='search.html')
+_sp+=_SPCSS
+_sp+='<main class="wrap spage"><h1>ابحث في الفيديوهات</h1>'
+_sp+='<form class="sform" id="f" role="search" action="search.html" method="get"><input id="q" name="q" type="search" placeholder="اكتب كلمة… مثال: الثقة بالنفس" aria-label="ابحث في الفيديوهات" autocomplete="off"><button type="submit">ابحث</button></form>'
+_sp+='<p class="scnt" id="cnt" aria-live="polite"></p><ul class="sres" id="res"></ul>'
+_sp+=f'<p class="note">البحث بيدوّر في عناوين ووصف {vcount(len(_SIDX))} فيديو على الموقع.</p></main>'
+_sp+=_SPJS+foot()
+w('search.html',_sp)
+
 json.dump(dict(cnt=cnt,latest=[i['id'] for i in latestV+latestS],items=len(items),unt=UNT,shorts=len(allS)),open('/tmp/summary.json','w'))
 # ---- sitemap.xml: كل الصفحات المتولدة (تتجدد مع كل بناء)
 import glob as _glob
@@ -1223,4 +1288,5 @@ open('sitemap.xml','w',encoding='utf8').write('\n'.join(_sm)+'\n')
 print('sitemap urls',len(_locs))
 
 print(cnt,len(items),UNT,len(allS),[i['t'][:30] for i in latestV+latestS])
+
 
