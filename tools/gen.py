@@ -1134,7 +1134,26 @@ for a in MAP['activities']:
         if not ids: continue
         if g.get('title'): inner+=f'<div class="mapsec"><span class="bar"></span><h2>{E(g["title"])}</h2></div>'
         inner+='<div class="mgrid">'+''.join(mcard(v) for v in ids)+'</div>'
-    if a['slug']!='all': inner+=guide_extra(sched_for_guide(a['slug']))
+    _agc=GC.get(a['slug'])
+    if _agc:
+        _agi,_agm,_agf=guide_content_html(a['slug'])
+        _lst=[]
+        for g in a['groups']:
+            for v in g['ids']:
+                if mv(v): _lst.append(mcard(v))
+                else:
+                    _sv=next((z for z in SCHED if z['id']==v),None)
+                    if _sv: _lst.append(sched_card_m(_sv))
+        _hero=''
+        _grid=''
+        if _lst:
+            _hero=('<div class="ghero"><span class="gherl">الفيديو الأساسي</span>'+_lst[0]+'</div>')
+            if len(_lst)>1:
+                _grid='<div class="mgrid">'+''.join(_lst[1:])+'</div>'
+        inner=(_agi+_hero+_agm+_agf
+               +'<div class="mapsec"><span class="bar"></span><h2>فيديوهات النشاط</h2></div>'
+               +_grid)
+    elif a['slug']!='all': inner+=guide_extra(sched_for_guide(a['slug']))
     _pc=(f'<a href="{_pa["href"]}">{E(_pa["name"])}</a> / ' if _pa else '<a href="map.html">خريطة مشروعك</a> / ')
     ap+=f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / '+_pc+f'<span>{E(a["name"])}</span></nav>'
     _cnt=act_count(a)
@@ -1144,7 +1163,7 @@ for a in MAP['activities']:
             inner+=f'<div class="mapsec"><span class="bar"></span><h2>{E(_grp["name"])}</h2></div>'
             inner+='<div class="mgrid">'+''.join(mcard(v,t) for v,t in _grp['v'])+'</div>'
     ap+=f'<div class="acthead"><h1>{E(a["name"])}</h1><p>{E(a["desc"])}</p><span class="mcount">{vcount(_cnt)}</span></div>'+inner+'</main>'+foot()
-    w(f"map-{a['slug']}.html",ap)
+    w(f"map-{a['slug']}.html",withgcss(ap) if _agc else ap)
 # ---- صفحات الأدلة
 def _gcard(x):
     a=next((v for v in MAP['activities'] if v['slug']==x.get('activity')),None)
@@ -1220,6 +1239,15 @@ def _ep_add(vid,crumb,t,coll,parent=None):
 def _acrumb(a):
     return f'<a href="map-{a["slug"]}.html">{E(a["name"])}</a>'
 for a in MAP['activities']:
+    _pool=[v for g in a['groups'] for v in g['ids']]
+    _coll=dict(label='نشاط المشروع',name=a['name'],line=a.get('short') or a['desc'],
+               href=f'map-{a["slug"]}.html',pool=_pool)
+    for g in a['groups']:
+        for vid in g['ids']:
+            _ep_add(vid, _acrumb(a), None, _coll, a.get('parent'))
+# الأنشطة اللي عندها محتوى دليل: صفحات فيديوهاتها بتشاور على الدليل
+for a in MAP['activities']:
+    if a['slug'] not in GC: continue
     _pool=[v for g in a['groups'] for v in g['ids']]
     _coll=dict(label='نشاط المشروع',name=a['name'],line=a.get('short') or a['desc'],
                href=f'map-{a["slug"]}.html',pool=_pool)
