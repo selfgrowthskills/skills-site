@@ -57,8 +57,8 @@
    "time": "19:30",
    "cat": "time",
    "section": "التركيز والوقت والعادات",
-   "activity": null,
-   "activity_name": null,
+   "activity": "focus",
+   "activity_name": "التركيز والوقت والعادات",
    "band": null,
    "note": "محتوى عام"
   },
