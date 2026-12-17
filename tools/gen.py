@@ -1321,6 +1321,8 @@ for _g in GUIDES:
             _hero=''; _rest=''
         if _gi:
             _body=_gi+_hero+_gm+_gf+_rest
+        elif _lay.get('videos_first') and _gm:
+            _body=_hero+_gm+_gf+_rest
         elif _vl:
             _body=(f'<p class="gvline">{vcount(len(_vl))} في الدليل ده</p>'
                    f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')
