@@ -13,6 +13,7 @@
   ]
  },
  "property-maintenance": {
-  "cards": true
+  "cards": true,
+  "videos_first": true
  }
 }
