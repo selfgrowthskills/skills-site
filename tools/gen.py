@@ -349,11 +349,6 @@ h=h.replace('</head>',AST_CSS+PM_CSS+'</head>',1)
 h=h.replace('<main>',AST_STRIP+PM_STRIP+'<main>',1)
 h=h.replace('</body>',AST_FAB+'</body>',1)
 w('index.html',h)
-# ---- صفحة «مساعدك الشخصي» بتتنسخ من tools/assistant.html (مش بتتولد من الصفر)
-import shutil as _sh
-_astp=os.path.join('..','tools','assistant.html')
-if os.path.exists(_astp): _sh.copyfile(_astp,'assistant.html')
-else: print('WARN: tools/assistant.html مش موجود')
 # ---- cat pages
 def tabs(c):
     vs=[i for i in items if i['c']==c and i['k']=='V']; ss=[i for i in items if i['c']==c and i['k']=='S']
@@ -1403,6 +1398,29 @@ for _gs,_gc in GC.items():
     for _n,_it in enumerate(_gc.get('items') or [],1):
         _gv=_it.get('vid')
         if _gv and _gv not in _GITEM: _GITEM[_gv]=(_gs,_n)
+def search_activity(vid, category):
+    coll=(EP.get(vid) or {}).get('coll') or {}
+    if coll.get('href') and coll.get('name'):
+        href=coll['href']
+        item=_GITEM.get(vid)
+        if item and href==f'map-guide-{item[0]}.html': href+=f'#b{item[1]}'
+        return coll['name'],href
+    if category in CATINFO:
+        return CATINFO[category][0],f'cat-{category}.html'
+    return '',''
+
+# Share the site's existing activity assignments with the personal assistant.
+_astp=os.path.join('..','tools','assistant.html')
+if os.path.exists(_astp):
+    _ast=open(_astp,encoding='utf8').read()
+    _ast_acts={i['id']:search_activity(i['id'],i['c'])
+               for i in items if i['k']=='V'}
+    _ast_json=json.dumps(_ast_acts,ensure_ascii=False).replace('</','<\\/')
+    _ast_marker='/* assistant-activities */ {}'
+    if _ast.count(_ast_marker)!=1: raise ValueError('Expected one assistant activity placeholder')
+    w('assistant.html',_ast.replace(_ast_marker,_ast_json,1))
+else: print('WARN: tools/assistant.html مش موجود')
+
 _SIDX=[]
 for _i in items:
     if _i['k']!='V': continue
@@ -1413,15 +1431,8 @@ for _i in items:
     _d=' '.join((DESC.get(_vid) or '').split())[:280]
     # صفحة «الوصف والتفاصيل»: صفحة الفيديو اللي فيها الوصف الكامل
     _det=f'v/{_vid}.html' if (_vid in DESC and os.path.exists(f'v/{_vid}.html')) else _u
-    _c=(EP.get(_vid) or {}).get('coll') or {}
-    _at='';_ah=''
-    if _c.get('href') and _c.get('name'):
-        _at='موجود في: '+_c['name']; _ah=_c['href']
-        _gi=_GITEM.get(_vid)
-        if _gi and _ah==f'map-guide-{_gi[0]}.html': _ah+='#b%d'%_gi[1]
-    if not _at and _i['c'] in CATINFO:
-        # فيديو مش جوه نشاط/دليل: سطر النشاط بيوصّل لقسمه في الموقع
-        _at='موجود في: '+CATINFO[_i['c']][0]; _ah=f'cat-{_i["c"]}.html'
+    _an,_ah=search_activity(_vid,_i['c'])
+    _at='موجود في: '+_an if _an else ''
     _SIDX.append([_i['t'],_u,_d,thumb(_i),dur(_i.get('d')),_at,_ah,_det])
 _SPCSS=('<style>'
  '.spage{max-width:820px}'
