@@ -40,6 +40,8 @@ h1 span{color:var(--orange)}
 .newhead h2{margin:0;font-size:28px}
 .all{color:var(--blue);font-weight:700;font-size:15px}
 .newgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+/* شريط «أحدث الفيديوهات»: نشيل شارة «شاهد على يوتيوب» عشان ما تغطيش مدة الفيديو */
+.newbox .wy{display:none}
 /* video cards */
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
 .vgrid.shorts{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
@@ -48,7 +50,7 @@ h1 span{color:var(--orange)}
 .th{position:relative;display:block;aspect-ratio:16/9;background:#0b1630;overflow:hidden}
 .th img{width:100%;height:100%;object-fit:cover}
 .vcard.short .th{aspect-ratio:9/16}
-.new{position:absolute;top:8px;inset-inline-end:8px;background:#f59e0b;color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:8px;z-index:2}
+.new{position:absolute;top:8px;inset-inline-end:8px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:8px;z-index:2}
 .dur{position:absolute;bottom:8px;inset-inline-start:8px;background:#000b;color:#fff;font-size:12px;padding:1px 7px;border-radius:6px;direction:ltr}
 .tag{position:absolute;top:8px;inset-inline-start:8px;background:#ff0000;color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:6px;direction:ltr}
 .play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:#0009;opacity:0;transition:opacity .15s}
@@ -136,7 +138,9 @@ details p{margin:10px 0 0;color:#475569}
  .feat li{border:0}
  .feat li:last-child{grid-column:1/-1}
  .newbox{padding:14px;margin-inline:12px}
- .newhead h2{font-size:24px}
+ .newhead{gap:10px}
+ .newhead h2{font-size:21px;white-space:nowrap}
+ .newhead .all{font-size:13px;white-space:nowrap}
  .newgrid{grid-template-columns:repeat(2,1fr);gap:10px}
  .wy{font-size:11px;padding:2px 7px}
  .sec{font-size:22px;gap:10px}.sec::before,.sec::after{width:24px}
