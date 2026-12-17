@@ -1337,7 +1337,7 @@ for _g in GUIDES:
              f'<span class="mcount">{E(_g["name"])}</span></div>'
              +_body
              +f'<a class="nextp" href="map.html"><b>← رجوع لخريطة مشروعك</b></a></main>'+foot())
-        _pg=withgcss(_h) if _gi else _h
+        _pg=withgcss(_h) if (_gi or _gm) else _h
         if _lay.get('cards'):
             _pg=_pg.replace('</head>','<style>.gmorecards{display:grid;gap:12px;margin:14px 0}'
                              '.gmorecards .mcard{max-width:560px}</style></head>',1)
