@@ -25,6 +25,7 @@ ORDER=['money','success','stocks','time','sales','psych','mgmt','realestate']
 PIN={}
 FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
+HCSS='@media(min-width:1201px){.top .bar{min-width:0}.top .nav{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}.top .nav::-webkit-scrollbar{display:none}.top .nav a{flex:0 0 auto;padding:7px 9px}.top .bname{display:none}}@media(min-width:1201px) and (max-width:1299px){.top .nav a{padding:6px 7px;font-size:12.5px}}@media(min-width:761px) and (max-width:1200px){.top .burger{display:block;margin-inline-start:auto}.top .bar{flex-wrap:wrap;min-height:60px;padding-block:6px;gap:8px}.top .nav{display:none;order:5;flex:0 0 100%;flex-direction:column;margin:0 0 8px;gap:2px}.top .nav.open{display:flex}.top .nav a{padding:11px 14px;font-size:15px}.top .bname{display:inline}}'
 DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json')) if (d.get('desc') or '').strip()}
 # الفيديوهات المجدولة: القسم النهائي بعد النشر هو القسم المتخطط في tools/scheduled_videos.json
 # (مش نتيجة تصنيف العنوان). اللي مش في الملف بيتصنّف بالعنوان زي ما هو.
@@ -57,6 +58,9 @@ GUIDECSS=('<style>'
  '.gstart b{display:block;font-size:15px;color:#ffd34d;margin-bottom:6px}'
  '.gstart p{margin:0;line-height:1.9}'
  '.gvgrid{display:grid;gap:14px;margin:12px 0;grid-template-columns:1fr;align-items:start}'
+ '.gvgrid.gvone{grid-template-columns:1fr}'
+ '.gvgrid.gvone .gvcard{max-width:560px;margin:0 auto}'
+ '.gvgrid.gvodd .gvcard:last-child{grid-column:1/-1;max-width:560px;margin:0 auto}'
  '@media(min-width:820px){.gvgrid{grid-template-columns:1fr 1fr}}'
  '.gvcard{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:12px;display:flex;flex-direction:column}'
  '.gvcard .mlink{display:block;text-decoration:none;color:inherit}'
@@ -267,7 +271,7 @@ def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype
 <meta name="twitter:image" content="{IMG}">
 <link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="assets/style.css">
-<style>{CBAND_CSS}</style>
+<style>{CBAND_CSS}{HCSS}</style>
 <script>document.documentElement.className+=' js'</script>
 </head>
 <body>
@@ -1266,7 +1270,7 @@ for _g in GUIDES:
             for _z in [z for z in _vl if z[3]]:
                 _md=mv(_z[0]) or {}
                 _dd=dur(_md.get('d'))
-                _pane=''
+                _pane=''; _more=''; _cap=_lay.get('items_cap') or 0
                 for _n,_iid in enumerate(_vmap.get(_z[0],[]),1):
                     _it=_itm.get(_iid)
                     if not _it: continue
@@ -1274,8 +1278,16 @@ for _g in GUIDES:
                     _chips=''
                     if len(_vids)>1:
                         _chips=('<span class="gchips">شوفها في: '+''.join('<a href="https://www.youtube.com/watch?v='+_vv+'" target="_blank" rel="noopener noreferrer">'+E((mv(_vv) or {}).get('t') or _vv)+'</a>' for _vv in _vids)+'</span>')
-                    _pane+=('<div class="gitem" id="'+E(_iid)+'"><h3>'+_arn(_n)+'. '+E(_it['title'])+'</h3><p>'+E(_it['text'])+'</p>'
-                           '<p class="gstep"><b>خطوة التنفيذ:</b> '+E(_it['step'])+'</p>'+_chips+'</div>')
+                    _gts=''
+                    if _it.get('at') and _it.get('vid'):
+                        _gts='<a class="gts" href="https://youtu.be/'+_it['vid']+'?t='+str(_tsec(_it['at']) or 0)+'" target="_blank" rel="noopener noreferrer">شوف الجزء ده في الفيديو '+E(_it['at'])+'</a>'
+                    _blk=('<div class="gitem" id="'+E(_iid)+'"><h3>'+_arn(_n)+'. '+E(_it['title'])+'</h3><p>'+E(_it['text'])+'</p>'
+                          '<p class="gstep"><b>خطوة التنفيذ:</b> '+E(_it['step'])+'</p>'+_gts+_chips+'</div>')
+                    if _cap and _n>_cap: _more+=_blk
+                    else: _pane+=_blk
+                if _more:
+                    _pane+=('<div class="grest" id="gr-'+_z[0]+'" hidden>'+_more+'</div>'
+                            '<button type="button" class="gvbtn gvmore" data-rest="gr-'+_z[0]+'" aria-expanded="false">شوف باقي البنود</button>')
                 _btns=('<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
                        + (('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
                            ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else ''))
@@ -1289,15 +1301,23 @@ for _g in GUIDES:
                   '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'
                   +_pane+'</div></div>')
             _gm=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
-                 '<div class="gvgrid">'+''.join(_cards)+'</div>'
+                 '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>'
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
                  'var id=this.getAttribute("data-panel");var p=document.getElementById(id);if(!p)return;'
                  'var closing=this.hasAttribute("data-close")||!p.hasAttribute("hidden");'
-                 'if(closing){p.setAttribute("hidden","")}else{p.removeAttribute("hidden")}'
+                 'if(closing){p.setAttribute("hidden","")}else{'
+                 'var ps=document.querySelectorAll(".gpanel");for(var q=0;q<ps.length;q++){if(ps[q]!==p){ps[q].setAttribute("hidden","")}}'
+                 'p.removeAttribute("hidden")}'
                  'var t=document.querySelectorAll(".gvtog");'
                  'for(var k=0;k<t.length;k++){if(t[k].getAttribute("data-panel")===id){t[k].setAttribute("aria-expanded",closing?"false":"true");}}'
-                 '});}})();</script>')+_gm
+                 '});}'
+                 'var r=document.querySelectorAll(".gvmore");for(var j=0;j<r.length;j++){r[j].addEventListener("click",function(){'
+                 'var d=document.getElementById(this.getAttribute("data-rest"));if(!d)return;'
+                 'var vis=!d.hasAttribute("hidden");if(vis){d.setAttribute("hidden","")}else{d.removeAttribute("hidden")}'
+                 'this.setAttribute("aria-expanded",vis?"false":"true");'
+                 'this.textContent=vis?"شوف باقي البنود":"اقفل الباقي";});}'
+                 '})();</script>')+_gm
             _hero=''; _rest=''
         if _gi:
             _body=_gi+_hero+_gm+_gf+_rest
