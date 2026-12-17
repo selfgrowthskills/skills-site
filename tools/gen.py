@@ -115,6 +115,23 @@ for _pc,_pids in PIN.items():
 # latest per type, newest first
 latestV=[i for i in items if i['k']=='V'][:4]
 latestS=[i for i in items if i['k']=='S'][:4]
+# شارة «جديد»: آخر ٣ أيام بس، بتتحسب من تاريخ النشر في فيد القناة وبتختفي لوحدها بعد كده
+NEW_DAYS=3
+PUB={}
+_fp=next((x for x in ('feed.xml','tools/feed.xml','../tools/feed.xml') if os.path.exists(x)),None)
+if _fp:
+    import xml.etree.ElementTree as _ET
+    _A='{http://www.w3.org/2005/Atom}'; _Y='{http://www.youtube.com/xml/schemas/2015}'
+    for _e in _ET.parse(_fp).getroot().findall(_A+'entry'):
+        _vid=_e.findtext(_Y+'videoId'); _pub=_e.findtext(_A+'published')
+        if _vid and _pub:
+            try: PUB[_vid]=datetime.datetime.fromisoformat(_pub.replace('Z','+00:00'))
+            except Exception: pass
+_NOW=datetime.datetime.now(datetime.timezone.utc)
+def isnew(i):
+    p=PUB.get(i['id'])
+    if not p: return False
+    return datetime.timedelta(0) <= (_NOW-p) <= datetime.timedelta(days=NEW_DAYS)
 allS=[i for i in items if i['k']=='S']
 NEWCSS='<style>.newsub{font-size:19px;font-weight:800;color:#0d2257;margin:22px 0 12px}.newsubrow{display:flex;align-items:center;justify-content:space-between;margin-top:22px}.newsubrow .newsub{margin:0}</style>'
 def url(i): return f"https://www.youtube.com/watch?v={i['id']}" if i['k']=='V' else f"https://www.youtube.com/shorts/{i['id']}"
@@ -241,20 +258,20 @@ def foot():
 <script src="assets/app.js" defer></script>
 <script data-goatcounter="https://skillsself.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>'''
-def vcard(i,badge=False,extra=False):
-    inner=vcard0(i,badge)
+def vcard(i,badge=False,extra=False,new=False):
+    inner=vcard0(i,badge,new)
     sh=shbtn(url(i),i['t'],thumb(i),'مشاركة',aria='مشاركة الفيديو',site=SITE)
     if i['k']=='V' and not badge and i['id'] in DESC:
         foot=f'<div class="vfoot"><a class="dlink" href="v/{i["id"]}.html">الوصف والتفاصيل</a>{sh}</div>'
         return f'<div class="vw{" extra" if extra else ""}">'+inner+foot+'</div>'
     foot=f'<div class="vfoot">{sh}</div>'
     return f'<div class="vc{" extra" if extra else ""}">'+inner+foot+'</div>'
-def vcard0(i,badge=False):
+def vcard0(i,badge=False,new=False):
     cls='vcard short' if i['k']=='S' else 'vcard'
     d=dur(i['d']) if i['k']=='V' else ''
     return (f'<a class="{cls}" href="{url(i)}" target="_blank" rel="noopener noreferrer">'
       f'<span class="th"><img src="{thumb(i)}" alt="" loading="lazy" width="{320 if i["k"]=="V" else 270}" height="{180 if i["k"]=="V" else 480}">'
-      +('<span class="new">جديد</span>' if badge else '')
+      +('<span class="new">جديد</span>' if new else '')
       +(f'<span class="dur">{d}</span>' if d else '')
       +('<span class="tag">Shorts</span>' if i['k']=='S' else '')
       +'<span class="play" aria-hidden="true"></span>'
@@ -311,11 +328,10 @@ h+=f'''<main>
 <div class="himg"><img src="assets/hero.jpg" alt="مهارات النجاح: نجاح وتوازن في الحياة" width="635" height="475"></div>
 </div></section>
 <div class="wrap"><ul class="feat">{''.join(f'<li><span class="fi">{a}</span><span>{b}</span></li>' for a,b in feat)}</ul></div>
-<section class="wrap newbox">{NEWCSS}<div class="newhead"><h2>جديد</h2><a class="all" href="{CH}/videos" target="_blank" rel="noopener noreferrer">← شاهد كل الجديد</a></div>
-<h3 class="newsub">أحدث الفيديوهات</h3>
-<div class="newgrid">{''.join(vcard(i,True) for i in latestV)}</div>
+<section class="wrap newbox">{NEWCSS}<div class="newhead"><h2>أحدث الفيديوهات</h2><a class="all" href="{CH}/videos" target="_blank" rel="noopener noreferrer">← شاهد كل الجديد</a></div>
+<div class="newgrid">{''.join(vcard(i,True,new=isnew(i)) for i in latestV)}</div>
 <div class="newsubrow"><h3 class="newsub">أحدث الشورتس</h3><a class="all" href="shorts.html">كل الشورتس ←</a></div>
-<div class="newgrid">{''.join(vcard(i,True) for i in latestS)}</div></section>
+<div class="newgrid">{''.join(vcard(i,True,new=isnew(i)) for i in latestS)}</div></section>
 <section class="wrap" id="cats"><h2 class="sec"><span>اكتشف مجالات التطوير</span></h2>
 <div class="pills"><span>{vcount(TV)}</span><span>{TS} شورت</span><span>{TV+TS} إجمالي</span></div>
 <div class="cgrid">{''.join(catcard(c) for c in ORDER)}</div>
@@ -970,7 +986,7 @@ page('about.html','من نحن',f'''<p>مهارات النجاح قناة على
 faq=[('ما هي مهارات النجاح؟','قناة يوتيوب تقدم محتوى في تطوير الذات والنجاح وتحقيق التوازن بين العمل والحياة.'),
 ('أين أشاهد المقاطع؟','اضغط على أي مقطع وسيفتح على يوتيوب في صفحة جديدة.'),
 ('ما الفرق بين الفيديو والشورت؟','الفيديو مقطع أطول يشرح الفكرة بتفصيل. الشورت مقطع قصير رأسي بفكرة واحدة سريعة.'),
-('كيف أتابع الجديد؟','اشترك في القناة على يوتيوب، أو افتح قسم «جديد» في الصفحة الرئيسية.'),
+('كيف أتابع الجديد؟','اشترك في القناة على يوتيوب، أو افتح قسم «أحدث الفيديوهات» في الصفحة الرئيسية.'),
 ('هل محتوى البورصة والاستثمار نصيحة مالية؟','لا. محتوى الأسهم والاستثمار للتعليم والمعرفة فقط، وليس توصية بالشراء أو البيع. القرار مسؤوليتك، ويفضل استشارة مختص.'),
 ('هل الموقع يجمع بياناتي؟','لا. الموقع لا يطلب تسجيلاً ولا يجمع بيانات. التفاصيل في صفحة سياسة الخصوصية.')]
 page('faq.html','الأسئلة الشائعة',''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faq))
