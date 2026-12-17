@@ -26,5 +26,9 @@
  },
  "pet-supplies": {
   "videos_first": true
+ },
+ "capital-growth": {
+  "cards": true,
+  "videos_first": true
  }
 }
