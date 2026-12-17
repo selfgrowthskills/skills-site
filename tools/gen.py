@@ -261,7 +261,7 @@ def foot():
 def vcard(i,badge=False,extra=False,new=False):
     inner=vcard0(i,badge,new)
     sh=shbtn(url(i),i['t'],thumb(i),'مشاركة',aria='مشاركة الفيديو',site=SITE)
-    if i['k']=='V' and not badge and i['id'] in DESC:
+    if i['k']=='V' and i['id'] in DESC:
         foot=f'<div class="vfoot"><a class="dlink" href="v/{i["id"]}.html">الوصف والتفاصيل</a>{sh}</div>'
         return f'<div class="vw{" extra" if extra else ""}">'+inner+foot+'</div>'
     foot=f'<div class="vfoot">{sh}</div>'
@@ -1467,5 +1467,4 @@ open('sitemap.xml','w',encoding='utf8').write('\n'.join(_sm)+'\n')
 print('sitemap urls',len(_locs))
 
 print(cnt,len(items),UNT,len(allS),[i['t'][:30] for i in latestV+latestS])
-
 
