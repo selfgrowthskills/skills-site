@@ -56,6 +56,25 @@ GUIDECSS=('<style>'
  '.gstart{background:linear-gradient(#12336f,#08204f);color:#fff;border-radius:16px;padding:16px 18px;margin:16px 0}'
  '.gstart b{display:block;font-size:15px;color:#ffd34d;margin-bottom:6px}'
  '.gstart p{margin:0;line-height:1.9}'
+ '.gvgrid{display:grid;gap:14px;margin:12px 0;grid-template-columns:1fr;align-items:start}'
+ '@media(min-width:820px){.gvgrid{grid-template-columns:1fr 1fr}}'
+ '.gvcard{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:12px;display:flex;flex-direction:column}'
+ '.gvcard .mlink{display:block;text-decoration:none;color:inherit}'
+ '.gvbtns{display:flex;gap:8px;padding-top:10px;margin-top:auto;flex-wrap:wrap}'
+ '.gvbtn{flex:1 1 0;min-width:128px;text-align:center;border:1px solid #12336f;background:#f4f7ff;color:#12336f;'
+  'font:inherit;font-weight:800;font-size:14px;border-radius:10px;padding:9px 10px;cursor:pointer;text-decoration:none}'
+ '.gvbtn:hover{background:#e6eeff}'
+ '.gvbtn[aria-expanded="true"]{background:#12336f;color:#fff}'
+ '.gpanel{margin-top:10px;display:grid;gap:10px}'
+ '.gpanel[hidden]{display:none}'
+ '.gpanel{position:relative;padding-top:46px}'
+ '.gpx{position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;border:1px solid #d7ddea;'
+  'background:#fff;color:#12336f;font:inherit;font-size:26px;font-weight:700;line-height:1;cursor:pointer;'
+  'display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #12336f1f}'
+ '.gpx:hover{background:#f4f7ff}'
+ '.gpanel .gitem{padding:12px 14px}'
+ '.gchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:#5b6b8c}'
+ '.gchips a{background:#eef3ff;border-radius:8px;padding:3px 8px;color:#0b57d0;text-decoration:none}'
  '</style>')
 def withgcss(h):
     return h.replace('<link rel="stylesheet" href="assets/style.css">',
@@ -1021,6 +1040,9 @@ MAP=mapgen.load()
 MAPVID=mapgen.load_videos()
 MAPTEXT=mapgen.load_texts()
 _gvpath=next((x for x in ('tools/guide_videos.json','guide_videos.json','../tools/guide_videos.json') if os.path.exists(x)),None)
+_gipath=next((x for x in ('tools/guide_items.json','guide_items.json','../tools/guide_items.json') if os.path.exists(x)),None)
+GI=json.load(open(_gipath,encoding='utf8')) if _gipath else {}
+
 GV=json.load(open(_gvpath,encoding='utf8')) if _gvpath else {'guides':{},'all':[]}
 # إعدادات عرض فيديوهات كل دليل على حدة (الدليل اللي مش مذكور هنا زي ما هو)
 _laypath=next((x for x in ('tools/guide_layout.json','guide_layout.json','../tools/guide_layout.json') if os.path.exists(x)),None)
@@ -1232,8 +1254,47 @@ for _g in GUIDES:
                             +' · '.join(f'<a href="{("m/"+z[0]+".html") if z[3] else ("https://youtu.be/"+z[0])}">{E(z[1])}</a>' for z in _lr)
                             +'</p>')
         if _lay.get('videos_first') and _vl:
+            _gd=GI.get(_x['slug']) or {}
+            _itm={it['id']:it for it in _gd.get('items',[])}
+            _vmap=_gd.get('videos') or {}
+            _rev={}
+            for _vid,_ids in _vmap.items():
+                for _iid in _ids: _rev.setdefault(_iid,[]).append(_vid)
+            _cards=[]
+            for _z in [z for z in _vl if z[3]]:
+                _md=mv(_z[0]) or {}
+                _dd=dur(_md.get('d'))
+                _pane=''
+                for _n,_iid in enumerate(_vmap.get(_z[0],[]),1):
+                    _it=_itm.get(_iid)
+                    if not _it: continue
+                    _vids=_rev.get(_iid,[])
+                    _chips=''
+                    if len(_vids)>1:
+                        _chips=('<span class="gchips">شوفها في: '+''.join('<a href="https://www.youtube.com/watch?v='+_vv+'" target="_blank" rel="noopener noreferrer">'+E((mv(_vv) or {}).get('t') or _vv)+'</a>' for _vv in _vids)+'</span>')
+                    _pane+=('<div class="gitem" id="'+E(_iid)+'"><h3>'+_arn(_n)+'. '+E(_it['title'])+'</h3><p>'+E(_it['text'])+'</p>'
+                           '<p class="gstep"><b>خطوة التنفيذ:</b> '+E(_it['step'])+'</p>'+_chips+'</div>')
+                _btns=('<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
+                       + (('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
+                           ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else ''))
+                _cards.append('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
+                  '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
+                  '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
+                  '<span class="mbody"><span class="mt">'+E(_z[1])+'</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
+                  '<div class="gvbtns">'+_btns+'</div>'
+                  '<div class="gpanel" id="gp-'+_z[0]+'" hidden>'
+                  '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button>'
+                  +_pane+'</div></div>')
             _gm=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
-                 '<div class="gmorecards">'+''.join(mcard(z[0],z[1]) for z in _vl if z[3])+'</div>')+_gm
+                 '<div class="gvgrid">'+''.join(_cards)+'</div>'
+                 '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
+                 'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
+                 'var id=this.getAttribute("data-panel");var p=document.getElementById(id);if(!p)return;'
+                 'var closing=this.hasAttribute("data-close")||!p.hasAttribute("hidden");'
+                 'if(closing){p.setAttribute("hidden","")}else{p.removeAttribute("hidden")}'
+                 'var t=document.querySelectorAll(".gvtog");'
+                 'for(var k=0;k<t.length;k++){if(t[k].getAttribute("data-panel")===id){t[k].setAttribute("aria-expanded",closing?"false":"true");}}'
+                 '});}})();</script>')+_gm
             _hero=''; _rest=''
         if _gi:
             _body=_gi+_hero+_gm+_gf+_rest
