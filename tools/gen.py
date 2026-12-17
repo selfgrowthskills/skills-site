@@ -25,7 +25,7 @@ ORDER=['money','success','stocks','time','sales','psych','mgmt','realestate']
 PIN={}
 FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
-DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json'))}
+DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json')) if (d.get('desc') or '').strip()}
 # الفيديوهات المجدولة: القسم النهائي بعد النشر هو القسم المتخطط في tools/scheduled_videos.json
 # (مش نتيجة تصنيف العنوان). اللي مش في الملف بيتصنّف بالعنوان زي ما هو.
 _svpath=next((x for x in ('tools/scheduled_videos.json','scheduled_videos.json','../tools/scheduled_videos.json') if os.path.exists(x)),None)
@@ -36,7 +36,8 @@ GUIDECSS=('<style>'
  '.gcintro{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px;margin:14px 0}'
  '.gcintro p{margin:0 0 8px;line-height:1.9;color:#33405c}.gcintro p:last-child{margin:0}'
  '.gitems{display:grid;gap:12px;margin:12px 0}'
- '.gitem{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px}'
+ '.gitem{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px;scroll-margin-top:96px}'
+ '.gitem:target{border-color:#d6a83e;box-shadow:0 0 0 3px #d6a83e2e;background:#fffdf5}'
  '.gitem h3{margin:0 0 8px;font-size:17px;color:#12336f}'
  '.gitem p{margin:0 0 8px;line-height:1.9;color:#33405c}'
  '.gstep{margin:0;background:#f4f7ff;border-radius:10px;padding:9px 12px;font-size:14.5px;color:#1b3a72}'
@@ -79,7 +80,7 @@ def guide_content_html(slug):
     if c.get('items'):
         mid+='<div class="mapsec"><span class="bar"></span><h2>بنود عملية</h2></div><div class="gitems">'
         for n,it in enumerate(c['items'],1):
-            mid+=(f'<div class="gitem"><h3>{_arn(n)}. {E(it["title"])}</h3><p>{E(it["text"])}</p>'
+            mid+=(f'<div class="gitem" id="b{n}"><h3>{_arn(n)}. {E(it["title"])}</h3><p>{E(it["text"])}</p>'
                   f'<p class="gstep"><b>خطوة التنفيذ:</b> {E(it["step"])}</p>')
             _sec=_tsec(it.get('at')) if it.get('at') else None
             if _sec is not None and it.get('vid'):
@@ -1390,6 +1391,12 @@ def ep_write(vid):
 for _vid in EP:
     ep_write(_vid)
 # ---- صفحة البحث: فهرس JSON مدمج + بحث client-side (يشتغل على GitHub Pages من غير سيرفر)
+# بند الدليل اللي بيشرح كل فيديو: (slug الدليل, رقم البند) عشان سطر «موجود في» يوصل للبند نفسه
+_GITEM={}
+for _gs,_gc in GC.items():
+    for _n,_it in enumerate(_gc.get('items') or [],1):
+        _gv=_it.get('vid')
+        if _gv and _gv not in _GITEM: _GITEM[_gv]=(_gs,_n)
 _SIDX=[]
 for _i in items:
     if _i['k']!='V': continue
@@ -1398,7 +1405,18 @@ for _i in items:
     elif os.path.exists(f'v/{_vid}.html'): _u=f'v/{_vid}.html'
     else: continue
     _d=' '.join((DESC.get(_vid) or '').split())[:280]
-    _SIDX.append([_i['t'],_u,_d])
+    # صفحة «الوصف والتفاصيل»: صفحة الفيديو اللي فيها الوصف الكامل
+    _det=f'v/{_vid}.html' if (_vid in DESC and os.path.exists(f'v/{_vid}.html')) else _u
+    _c=(EP.get(_vid) or {}).get('coll') or {}
+    _at='';_ah=''
+    if _c.get('href') and _c.get('name'):
+        _at='موجود في: '+_c['name']; _ah=_c['href']
+        _gi=_GITEM.get(_vid)
+        if _gi and _ah==f'map-guide-{_gi[0]}.html': _ah+='#b%d'%_gi[1]
+    if not _at and _i['c'] in CATINFO:
+        # فيديو مش جوه نشاط/دليل: سطر النشاط بيوصّل لقسمه في الموقع
+        _at='موجود في: '+CATINFO[_i['c']][0]; _ah=f'cat-{_i["c"]}.html'
+    _SIDX.append([_i['t'],_u,_d,thumb(_i),dur(_i.get('d')),_at,_ah,_det])
 _SPCSS=('<style>'
  '.spage{max-width:820px}'
  '.spage h1{font-size:32px;margin:6px 0 14px}'
@@ -1407,41 +1425,56 @@ _SPCSS=('<style>'
  '.sform input:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px #1d4ed822}'
  '.sform button{font:inherit;font-weight:800;font-size:16px;padding:0 20px;border:0;border-radius:14px;background:#0d2257;color:#fff;cursor:pointer}'
  '.scnt{margin:6px 0 14px;font-size:14px;color:#3b5a92;font-weight:700;min-height:20px}'
- '.sres{list-style:none;margin:0;padding:0}'
- '.sres li{margin:0 0 10px}'
- '.sres a{display:block;background:#fff;border:1px solid #e2eaf6;border-radius:14px;padding:13px 15px;text-decoration:none;color:inherit}'
- '.sres a:hover,.sres a:focus-visible{border-color:#9fbcf0;box-shadow:0 6px 16px #0d22571a}'
- '.st{display:block;font-size:16px;font-weight:800;line-height:1.6;color:#12233f}'
- '.sd{display:block;margin-top:4px;font-size:13.5px;line-height:1.7;color:#5a6b85}'
+ '.sres{list-style:none;margin:0;padding:0;display:grid;gap:14px}'
+ '.sres li{margin:0}'
+ '.scard{background:#fff;border:1px solid #e2eaf6;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0d225714;transition:transform .15s,box-shadow .15s}'
+ '.scard:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0d225726}'
+ '.simg{display:block;position:relative;background:#0d2257;line-height:0}'
+ '.simg img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}'
+ '.sbody{display:block;padding:12px 14px 14px}'
+ '.st{display:block;font-size:16.5px;font-weight:800;line-height:1.7;color:#12233f;text-decoration:none;text-align:center}'
+ '.st:hover,.st:focus-visible{color:#1d4ed8}'
+ '.sact{display:flex;align-items:center;gap:8px;margin-top:11px;background:#fdf6e7;border:1px solid #ebd9a8;border-inline-end:4px solid #d6a83e;border-radius:11px;padding:9px 12px;text-decoration:none}'
+ '.sactx{flex:1;font-size:14px;font-weight:800;color:#12336f;line-height:1.6}'
+ '.sar{flex:0 0 auto;color:#a97800;font-size:17px;line-height:1}'
+ '.sact:hover{border-color:#d6a83e;background:#fcf1da}'
+ '.sfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}'
  '.sempty{background:#f1f5fb;border:1px dashed #c7d6ef;border-radius:12px;padding:14px;color:#41536f;font-size:15px}'
- '@media(max-width:620px){.spage h1{font-size:26px}.sform input{font-size:16px;padding:13px 14px}.sform button{padding:0 16px;font-size:15px}.st{font-size:15px}.sd{font-size:13px}}'
+ '@media(max-width:620px){.spage h1{font-size:26px}.sform input{font-size:16px;padding:13px 14px}.sform button{padding:0 16px;font-size:15px}.st{font-size:15.5px}.sactx{font-size:13px}}'
  '</style>')
-_SPJS=('<script>var IDX='+json.dumps(_SIDX,ensure_ascii=False).replace('</','<\\/')+';'
- '(function(){'
- 'var inp=document.getElementById("q"),out=document.getElementById("res"),cnt=document.getElementById("cnt");'
- 'var mm=location.search.match(/[?&]q=([^&]*)/);if(mm){inp.value=decodeURIComponent(mm[1].replace(/\+/g," "))}'
- 'function n(s){return String(s||"").toLowerCase().replace(/[\\u0623\\u0625\\u0622\\u0671]/g,"\\u0627").replace(/\\u0649/g,"\\u064A").replace(/\\u0629/g,"\\u0647").replace(/[\\u064B-\\u0652\\u0670\\u0640]/g,"")}'
- 'var N=IDX.map(function(r){return [n(r[0]),n(r[2])]});'
- 'function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]})}'
- 'function run(){'
- 'var terms=n(inp.value).split(/\\s+/).filter(Boolean);'
- 'if(!terms.length){out.innerHTML="";cnt.textContent="";return}'
- 'var hits=[];'
- 'for(var i=0;i<IDX.length;i++){var hay=N[i][0]+" "+N[i][1],ok=true;'
- 'for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){ok=false;break}}'
- 'if(ok)hits.push(IDX[i])}'
- 'if(!hits.length&&terms.length>1){for(var i2=0;i2<IDX.length;i2++){var h2=N[i2][0]+" "+N[i2][1];for(var j2=0;j2<terms.length;j2++){if(h2.indexOf(terms[j2])>=0){hits.push(IDX[i2]);break}}}'
- 'cnt.textContent=hits.length?(hits.length+" نتيجة قريبة"):"";}'
- 'else{cnt.textContent=hits.length?(hits.length+" نتيجة"):"";}'
- 'if(!hits.length){out.innerHTML="<li><div class=\\"sempty\\">مفيش فيديو فيه الكلمة دي. جرب كلمة أقصر أو مرادف تاني.</div></li>";return}'
- 'out.innerHTML=hits.slice(0,40).map(function(r){'
- 'return "<li><a href=\\""+r[1]+"\\"><span class=\\"st\\">"+esc(r[0])+"</span>"+(r[2]?"<span class=\\"sd\\">"+esc(r[2])+"</span>":"")+"</a></li>"}).join("");'
- 'if(hits.length>40)cnt.textContent=hits.length+" نتيجة — بنعرض أول 40";'
- '}'
- 'inp.addEventListener("input",run);'
- 'document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();run()});'
- 'if(inp.value)run();'
- '})();</script>')
+_SPJS=('<script>var IDX='+json.dumps(_SIDX,ensure_ascii=False).replace('</','<\\/')+';var SHI='+json.dumps(SHARE_ICON)+';var SITE='+json.dumps(SITE)+';'
+ r'''(function(){
+var inp=document.getElementById("q"),out=document.getElementById("res"),cnt=document.getElementById("cnt");
+var mm=location.search.match(/[?&]q=([^&]*)/);if(mm){inp.value=decodeURIComponent(mm[1].replace(/\+/g," "))}
+function n(s){return String(s||"").toLowerCase().replace(/[\u0623\u0625\u0622\u0671]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647").replace(/[\u064B-\u0652\u0670\u0640]/g,"")}
+var N=IDX.map(function(r){return [n(r[0]),n(r[2])]});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+function card(r){
+var d=r[4]?"<span class=\"dur\">"+esc(r[4])+"</span>":"";
+var a=r[5]?"<a class=\"sact\" href=\""+esc(r[6])+"\"><span class=\"sactx\">"+esc(r[5])+"</span><span class=\"sar\" aria-hidden=\"true\">‹</span></a>":"";
+return "<li><div class=\"scard\"><a class=\"simg\" href=\""+esc(r[1])+"\"><img src=\""+esc(r[3])+"\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"180\">"+d+"</a>"
+ +"<div class=\"sbody\"><a class=\"st\" href=\""+esc(r[1])+"\">"+esc(r[0])+"</a>"+a
+ +"<div class=\"sfoot\"><a class=\"dlink\" href=\""+esc(r[7])+"\">الوصف والتفاصيل</a>"
+ +"<button type=\"button\" class=\"shbtn\" data-share data-url=\""+esc(SITE+r[1])+"\" data-title=\""+esc(r[0])+"\" data-img=\""+esc(r[3])+"\" data-site=\""+esc(SITE)+"\">"+SHI+"<span>مشاركة</span></button></div></div></div></li>";
+}
+function run(){
+var terms=n(inp.value).split(/\s+/).filter(Boolean);
+if(!terms.length){out.innerHTML="";cnt.textContent="";return}
+var hits=[];
+for(var i=0;i<IDX.length;i++){var hay=N[i][0]+" "+N[i][1],ok=true;
+for(var j=0;j<terms.length;j++){if(hay.indexOf(terms[j])<0){ok=false;break}}
+if(ok)hits.push(IDX[i])}
+if(!hits.length&&terms.length>1){for(var i2=0;i2<IDX.length;i2++){var h2=N[i2][0]+" "+N[i2][1];for(var j2=0;j2<terms.length;j2++){if(h2.indexOf(terms[j2])>=0){hits.push(IDX[i2]);break}}}
+cnt.textContent=hits.length?(hits.length+" نتيجة قريبة"):"";}
+else{cnt.textContent=hits.length?(hits.length+" نتيجة"):"";}
+if(!hits.length){out.innerHTML="<li><div class=\"sempty\">مفيش فيديو فيه الكلمة دي. جرب كلمة أقصر أو مرادف تاني.</div></li>";return}
+out.innerHTML=hits.slice(0,40).map(card).join("");
+if(hits.length>40)cnt.textContent=hits.length+" نتيجة — بنعرض أول 40";
+}
+inp.addEventListener("input",run);
+document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();run()});
+if(inp.value)run();
+})();</script>''')
 _sp=head('البحث في فيديوهات الموقع | مهارات النجاح','ابحث في عناوين ووصف فيديوهات قناة مهارات النجاح، والنتايج بتفتح صفحة الفيديو.','search.html',path='search.html')
 _sp+=_SPCSS
 _sp+='<main class="wrap spage"><h1>ابحث في الفيديوهات</h1>'
@@ -1467,4 +1500,3 @@ open('sitemap.xml','w',encoding='utf8').write('\n'.join(_sm)+'\n')
 print('sitemap urls',len(_locs))
 
 print(cnt,len(items),UNT,len(allS),[i['t'][:30] for i in latestV+latestS])
-
