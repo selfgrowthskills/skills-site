@@ -1231,6 +1231,10 @@ for _g in GUIDES:
                     _rest+=('<p class="gmore"><b>'+('فيديوهات لسه هتنزل:' if _cd else 'باقي فيديوهات الدليل:')+'</b> '
                             +' · '.join(f'<a href="{("m/"+z[0]+".html") if z[3] else ("https://youtu.be/"+z[0])}">{E(z[1])}</a>' for z in _lr)
                             +'</p>')
+        if _lay.get('videos_first') and _vl:
+            _gm=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
+                 '<div class="gmorecards">'+''.join(mcard(z[0],z[1]) for z in _vl if z[3])+'</div>')+_gm
+            _hero=''; _rest=''
         if _gi:
             _body=_gi+_hero+_gm+_gf+_rest
         elif _vl:
