@@ -1004,6 +1004,9 @@ MAPVID=mapgen.load_videos()
 MAPTEXT=mapgen.load_texts()
 _gvpath=next((x for x in ('tools/guide_videos.json','guide_videos.json','../tools/guide_videos.json') if os.path.exists(x)),None)
 GV=json.load(open(_gvpath,encoding='utf8')) if _gvpath else {'guides':{},'all':[]}
+# إعدادات عرض فيديوهات كل دليل على حدة (الدليل اللي مش مذكور هنا زي ما هو)
+_laypath=next((x for x in ('tools/guide_layout.json','guide_layout.json','../tools/guide_layout.json') if os.path.exists(x)),None)
+LAY=json.load(open(_laypath,encoding='utf8')) if _laypath else {}
 # Scheduled activity assignments take priority over the older named guide lists.
 _sched_guide_ids={v['id'] for v in SCHED if v.get('activity')}
 for _guide in GV.get('guides',{}).values():
@@ -1173,18 +1176,26 @@ for _g in GUIDES:
         _p='map-guide-%s.html'%_x['slug']
         _h=head(f"{_x['name']} | خريطة مشروعك",(_x.get('desc') or (_x['name']+' ضمن '+_g['name']+' — دليل عملي لأصحاب المشروعات.')),'map.html',path=_p)
         _gv=GV.get('guides',{}).get(_x['slug']) or {}
+        _lay=LAY.get(_x['slug']) or {}
         _sch=sched_for_guide(_x['slug'])
         _gdesc=_x.get('desc')
-        _hasv=bool(_gv.get('v') or _sch)
+        _hasv=bool(_gv.get('v') or _sch or _lay.get('add'))
         _gi,_gm,_gf=guide_content_html(_x['slug'])
         _vl=[]
         for _s in _sch:
             _vl.append((_s['id'], _s.get('title') or (mv(_s['id']) or {}).get('t') or '', _s['at'], sched_state(_s)=='live'))
-        for _v,_t in _gv.get('v',[]):
-            _vl.append((_v,_t,None,True))
+        for _r in _gv.get('v',[]):
+            _vl.append((_r[0],_r[1],None,True))
+        for _r in _lay.get('add',[]):
+            _vl.append((_r[0],_r[1] or (mv(_r[0]) or {}).get('t') or '',_r[2] if len(_r)>2 else None,True))
+        _seen=set()
+        _vl=[z for z in _vl if not (z[0] in _seen or _seen.add(z[0]))]
         _wd=[z for z in _vl if z[2]]
         _wd.sort(key=lambda z:z[2],reverse=True)
         _vl=_wd+[z for z in _vl if not z[2]]
+        if _lay.get('hero'):
+            _pin=[z for z in _vl if z[0]==_lay['hero']]
+            if _pin: _vl=_pin+[z for z in _vl if z[0]!=_lay['hero']]
         _hero=''
         _rest=''
         if _vl:
@@ -1193,9 +1204,15 @@ for _g in GUIDES:
             _hero=('<div class="ghero"><span class="gherl">'+_lab+'</span>'+mcard(_hid,_ht)+'</div>')
             _others=[z for z in _vl[1:]]
             if _others:
-                _rest=('<p class="gmore"><b>باقي فيديوهات الدليل:</b> '
-                       +' · '.join(f'<a href="{("m/"+z[0]+".html") if z[3] else ("https://youtu.be/"+z[0])}">{E(z[1])}</a>' for z in _others)
-                       +'</p>')
+                _cd=''.join(mcard(z[0],z[1]) for z in _others if z[3]) if _lay.get('cards') else ''
+                if _cd:
+                    _rest=('<div class="mapsec"><span class="bar"></span><h2>باقي فيديوهات الدليل</h2></div>'
+                           '<div class="gmorecards">'+_cd+'</div>')
+                _lr=[z for z in _others if not z[3]] if _cd else _others
+                if _lr:
+                    _rest+=('<p class="gmore"><b>'+('فيديوهات لسه هتنزل:' if _cd else 'باقي فيديوهات الدليل:')+'</b> '
+                            +' · '.join(f'<a href="{("m/"+z[0]+".html") if z[3] else ("https://youtu.be/"+z[0])}">{E(z[1])}</a>' for z in _lr)
+                            +'</p>')
         if _gi:
             _body=_gi+_hero+_gm+_gf+_rest
         elif _vl:
@@ -1212,7 +1229,11 @@ for _g in GUIDES:
              f'<span class="mcount">{E(_g["name"])}</span></div>'
              +_body
              +f'<a class="nextp" href="map.html"><b>← رجوع لخريطة مشروعك</b></a></main>'+foot())
-        w(_p,withgcss(_h) if _gi else _h)
+        _pg=withgcss(_h) if _gi else _h
+        if _lay.get('cards'):
+            _pg=_pg.replace('</head>','<style>.gmorecards{display:grid;gap:12px;margin:14px 0}'
+                             '.gmorecards .mcard{max-width:560px}</style></head>',1)
+        w(_p,_pg)
 # ---- أنشطة قسم التطوير الذاتي: بتظهر جوه صفحة القسم نفسها (self-growth.html)
 _sgacts=[a for a in MAP['activities'] if a.get('parent')]
 if _sgacts:
