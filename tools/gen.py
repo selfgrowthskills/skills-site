@@ -199,6 +199,11 @@ def dur(d):
 YT_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>'
 FB_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.9.3-1.5 1.600-1.500h1.700V3.400c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.400-4 4.100v2.400H7.700V13h2.700v8z"/></svg>'
 SITE='https://selfgrowthskills.github.io/skills-site/'
+# ---- Google Analytics 4 (gtag) ----
+GA_ID='G-6JXD0CVE8X'
+GTAG=('<script async src="https://www.googletagmanager.com/gtag/js?id='+GA_ID+'"></script>'
+      '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}'
+      'gtag("js",new Date());gtag("config","'+GA_ID+'",{send_page_view:true});</script>')
 SHARE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>'
 def shbtn(u,t,img=None,label='مشاركة',cls='',aria=None,site=None):
     c='shbtn'+((' '+cls) if cls else '')
@@ -218,6 +223,7 @@ def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype
     return f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+{GTAG}
 <meta charset="utf-8">
 {BASE}
 <meta name="viewport" content="width=device-width,initial-scale=1">
