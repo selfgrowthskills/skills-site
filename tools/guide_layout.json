@@ -1,7 +1,8 @@
 {
  "ecommerce": {
   "hero": "oYEGv8qY_Kw",
-  "cards": true
+  "cards": true,
+  "videos_first": true
  },
  "freelance": {
   "add": [
@@ -10,10 +11,20 @@
     "بتبدأ فريلانس من الصفر؟ خريطة طريق عملية للتقدم والنجاح",
     "2026-12-16T21:30:33+02:00"
    ]
-  ]
+  ],
+  "videos_first": true
  },
  "property-maintenance": {
   "cards": true,
+  "videos_first": true
+ },
+ "sports-clubs": {
+  "videos_first": true
+ },
+ "realestate": {
+  "videos_first": true
+ },
+ "pet-supplies": {
   "videos_first": true
  }
 }
