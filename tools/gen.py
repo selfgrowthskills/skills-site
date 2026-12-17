@@ -104,7 +104,7 @@ for f,k in (('videos.json','V'),('shorts.json','S')):
         t=clean(e['title'])
         if e['id'] in seen: continue
         seen.add(e['id'])
-        if untitled(t): continue
+        # مفيش استبعاد للشورت اللي عنوانه تاريخ: بيتعرض بعنوانه زي ما يوتيوب بيديه
         items.append(dict(id=e['id'],t=t,k=k,c=SCHED_CAT.get(e['id']) or cat_of(t),d=e.get('duration')))
 UNT=sum(1 for f in ('shorts.json',) for e in json.load(open(f))['entries'] if untitled(clean(e['title'])))
 NV=len(json.load(open('videos.json'))['entries']); NS=len(json.load(open('shorts.json'))['entries'])
@@ -336,7 +336,7 @@ h+=f'''<main>
 <section class="wrap" id="cats"><h2 class="sec"><span>اكتشف مجالات التطوير</span></h2>
 <div class="pills"><span>{vcount(TV)}</span><span>{TS} شورت</span><span>{TV+TS} إجمالي</span></div>
 <div class="cgrid">{''.join(catcard(c) for c in ORDER)}</div>
-<p class="note">أرقام كل مجال تعرض المقاطع المصنفة بعناوينها، وتوجد {UNT} شورت بدون عنوان لم يتم تصنيفها بعد.</p></section>
+<p class="note">أرقام كل مجال بتجمع كل مقاطعه اللي على الموقع.</p></section>
 <section class="why"><div class="wrap whyw"><div class="whytxt"><h2>لماذا مهارات النجاح؟</h2><ul class="checks"><li>{TV+TS} مقطع: {vcount(TV)} و{TS} شورت</li><li>أسلوب مبسط وسهل الفهم</li><li>مناسب لكل من يبحث عن التطوير والنجاح</li></ul><a class="btn" href="{CH}" target="_blank" rel="noopener noreferrer">انضم إلينا الآن</a></div></div><div class="whyimg" role="img" aria-label="أنت قادر على تحقيق المزيد"></div></section>
 </main>'''+foot()
 h=h.replace('</head>',AST_CSS+PM_CSS+'</head>',1)
@@ -1010,7 +1010,7 @@ sp=head(f'الشورتس | مهارات النجاح',f'{len(allS)} شورت ق�
 sp+=f'''<main class="wrap"><div class="phead"><h1>الشورتس</h1><p>{len(allS)} شورت قصير، فكرة واحدة في أقل من دقيقة.</p></div>
 <div class="vgrid shorts" id="allsh">{''.join(vcard(i,False,n>=24) for n,i in enumerate(allS))}</div>'''
 if len(allS)>24: sp+='<div class="more"><button class="btn ghost" data-more="allsh">عرض المزيد</button></div>'
-sp+=f'<p class="note">القناة تضم {TS} شورت، منها {UNT} شورت بدون عنوان على يوتيوب (يظهر بتاريخ النشر) ولم تُعرض هنا.</p>'
+sp+=f'<p class="note">القناة تضم {TS} شورت، وكلها معروضة هنا.</p>'
 sp+='</main>'+foot()
 w('shorts.html',sp)
 
@@ -1500,3 +1500,18 @@ open('sitemap.xml','w',encoding='utf8').write('\n'.join(_sm)+'\n')
 print('sitemap urls',len(_locs))
 
 print(cnt,len(items),UNT,len(allS),[i['t'][:30] for i in latestV+latestS])
+
+# ---- تزامن مجلد m/ على الموقع مع البناء ----
+# البناء بيولّد m/ جوه _b والوركفلو بينسخها فوق m/ بالزيادة بس،
+# فصفحة قديمة مابقاش ليها مقطع بتفضل سايبة على الموقع للأبد.
+# هنا بنشيلها من مجلد الموقع، وبس لو البناء ولّد 90% من عدد الصفحات الحالية على الأقل.
+if os.path.basename(os.getcwd()) == '_b' and os.path.isdir('../m'):
+    _oldm = sorted(_glob.glob('../m/*.html'))
+    _newm = {os.path.basename(f) for f in _glob.glob('m/*.html')}
+    if len(_newm) * 10 >= len(_oldm) * 9:
+        for _f in _oldm:
+            if os.path.basename(_f) not in _newm:
+                os.remove(_f)
+                print('m/ sync: removed stale page', os.path.basename(_f))
+    else:
+        print('m/ sync skipped: build has', len(_newm), 'pages, site has', len(_oldm))
