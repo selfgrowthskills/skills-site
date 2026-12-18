@@ -1099,7 +1099,7 @@ def mcard(vid,t=None):
           f'<span class="play" aria-hidden="true"></span><span class="dur">{d}</span>'
           +f'</span><span class="mbody"><span class="mt">{E(ttl)}</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
           f'<div class="vfoot"><a class="dlink" href="{detail}">الوصف والتفاصيل</a>'
-          f'{shbtn(SITE+detail,ttl,img,"مشاركة",aria="مشاركة الفيديو",site=SITE)}</div></div>')
+          f'{shbtn(url(i),ttl,img,"مشاركة",aria="مشاركة الفيديو",site=SITE)}</div></div>')
     d=dur(i['d']); img=f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'; detail=f'm/{vid}.html'
     return (f'<div class="mcard"><a class="mlink" href="{E(url(i))}" target="_blank" rel="noopener noreferrer">'
       f'<span class="mimg"><img src="{img}" alt="" loading="lazy" width="480" height="360">'
