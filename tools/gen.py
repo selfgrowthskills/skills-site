@@ -68,6 +68,11 @@ GUIDECSS=('<style>'
  '.gvbtn{flex:1 1 0;min-width:128px;text-align:center;border:1px solid #12336f;background:#f4f7ff;color:#12336f;'
   'font:inherit;font-weight:800;font-size:14px;border-radius:10px;padding:9px 10px;cursor:pointer;text-decoration:none}'
  '.gvbtn:hover{background:#e6eeff}'
+ '@media(max-width:560px){.gvbtns{gap:5px}.gvbtn{min-width:0;font-size:11.5px;padding:8px 3px;white-space:normal;line-height:1.2;letter-spacing:-.2px}}'
+ '.gvbtns .shbtn{flex:1 1 0;min-width:0;background:#f4f7ff;color:#12336f;border:1px solid #12336f;border-radius:10px;'
+  'padding:9px 10px;font-weight:800;font-size:14px;gap:0}'
+ '.gvbtns .shbtn:hover{background:#e6eeff}'
+ '.gvbtns .shbtn svg{display:none}'
  '.gvbtn[aria-expanded="true"]{background:#12336f;color:#fff}'
  '.gpanel{margin-top:10px;display:grid;gap:10px}'
  '.gpanel[hidden]{display:none}'
@@ -1288,9 +1293,10 @@ for _g in GUIDES:
                 if _more:
                     _pane+=('<div class="grest" id="gr-'+_z[0]+'" hidden>'+_more+'</div>'
                             '<button type="button" class="gvbtn gvmore" data-rest="gr-'+_z[0]+'" aria-expanded="false">شوف باقي البنود</button>')
-                _btns=('<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
-                       + (('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
-                           ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else ''))
+                _btns=((('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
+                           ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
+                       +'<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
+                       +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],None,'مشاركة',cls='gvbtn',aria='مشاركة الفيديو'))
                 _cards.append('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
                   '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
                   '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
@@ -1318,6 +1324,7 @@ for _g in GUIDES:
                  'var vis=!d.hasAttribute("hidden");if(vis){d.setAttribute("hidden","")}else{d.removeAttribute("hidden")}'
                  'this.setAttribute("aria-expanded",vis?"false":"true");'
                  'this.textContent=vis?"شوف باقي البنود":"اقفل الباقي";});}'
+
                  '})();</script>')
             _gm=(_cardhtml if _cards else ('<p class="gvline">'+vcount(len(_vl))+' في الدليل ده</p><div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
