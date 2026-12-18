@@ -1,6 +1,16 @@
 {
  "groups": [
   {
+   "slug": "selfdev",
+   "name": "التطوير الذاتي",
+   "guides": [
+    {
+     "slug": "success-motivation",
+     "name": "دليل النجاح والتحفيز"
+    }
+   ]
+  },
+  {
    "slug": "invest",
    "name": "الاستثمار وبناء الثروة",
    "guides": [
