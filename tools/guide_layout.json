@@ -38,5 +38,29 @@
  "long-term-wealth": {
   "cards": true,
   "videos_first": true
+ },
+ "gifts": {
+  "cards": true,
+  "videos_first": true
+ },
+ "bookstores": {
+  "cards": true,
+  "videos_first": true
+ },
+ "medical-labs": {
+  "cards": true,
+  "videos_first": true
+ },
+ "gyms": {
+  "cards": true,
+  "videos_first": true
+ },
+ "personal-care": {
+  "cards": true,
+  "videos_first": true
+ },
+ "invest-basics": {
+  "cards": true,
+  "videos_first": true
  }
 }
