@@ -8,7 +8,7 @@
   "add": [
    [
     "0UZPzMB8aVk",
-    "بتبدأ فريلانس من الصفر؟ خريطة طريق عملية للتقدم والنجاح",
+    "بتبدأ فريلانسر من الصفر؟ خريطة طريق عملية للتقدم والنجاح",
     "2026-12-16T21:30:33+02:00"
    ]
   ],
@@ -28,6 +28,10 @@
   "videos_first": true
  },
  "capital-growth": {
+  "cards": true,
+  "videos_first": true
+ },
+ "money-management": {
   "cards": true,
   "videos_first": true
  }
