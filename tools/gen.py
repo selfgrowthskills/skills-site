@@ -235,15 +235,16 @@ GTAG=('<script async src="https://www.googletagmanager.com/gtag/js?id='+GA_ID+'"
       '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}'
       'gtag("js",new Date());gtag("config","'+GA_ID+'",{send_page_view:true});</script>')
 SHARE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>'
-def shbtn(u,t,img=None,label='مشاركة',cls='',aria=None,site=None):
+def shbtn(u,t,img=None,label='مشاركة',cls='',aria=None,site=None,siteonly=False):
     c='shbtn'+((' '+cls) if cls else '')
     aria=aria or label or 'مشاركة'
     return (f'<button type="button" class="{c}" data-share data-url="{E(u)}" data-title="{E(t)}"'
       +(f' data-img="{E(img)}"' if img else '')
       +(f' data-site="{E(site)}"' if site else '')
+      +(' data-siteonly="1"' if siteonly else '')
       +f' aria-label="{E(aria)}">{SHARE_ICON}'
       +(f'<span>{E(label)}</span>' if label else '')+'</button>')
-SITE_SHARE=shbtn(SITE,'مهارات النجاح',SITE+'assets/logo.png',None,'icon','مشاركة الموقع')
+SITE_SHARE=shbtn(SITE,'موقع قناة النجاح',SITE+'assets/logo.png',None,'icon','مشاركة الموقع',site=SITE,siteonly=True)
 NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','ابدأ من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('about.html','من نحن')]
 def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype='website'):
     BASE='<base href="../">' if base else ''
