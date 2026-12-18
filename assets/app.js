@@ -33,19 +33,20 @@ var sheetEl=null,lastFocus=null;
 var SITE_NAME='موقع قناة النجاح';
 var SITE_TAG='كل مهارة تقرّبك من هدفك.. وكل فكرة تفتح لك طريقًا.. اصنع فرصتك بنفسك.';
 function site(s,b){return (b?'*'+SITE_NAME+'*':SITE_NAME)+'\n'+SITE_TAG+'\n'+s}
+function siteonly(s,b){return site(s,b)}
 function block(u,t,s,b){return s?(t+'\n'+u+'\n'+site(s,b)):(t+' '+u)}
 function note(t,s,b){return s?(t+'\n'+site(s,b)):t}
-function link(k,u,t,img,s){
- var eu=encodeURIComponent(u),et=encodeURIComponent(t),nb=encodeURIComponent(note(t,s,true)),np=encodeURIComponent(note(t,s,false));
+function link(k,u,t,img,s,so){
+ var eu=encodeURIComponent(u),et=encodeURIComponent(t),nb=encodeURIComponent(so?site(s,true):note(t,s,true)),np=encodeURIComponent(so?site(s,false):note(t,s,false));
  switch(k){
-  case 'wa': return 'https://wa.me/?text='+encodeURIComponent(block(u,t,s,true));
+  case 'wa': return 'https://wa.me/?text='+encodeURIComponent(so?site(s,true):block(u,t,s,true));
   case 'fb': return 'https://www.facebook.com/sharer/sharer.php?u='+eu;
   case 'ms': return 'fb-messenger://share/?link='+eu;
   case 'tg': return 'https://t.me/share/url?url='+eu+'&text='+np;
   case 'x': return 'https://twitter.com/intent/tweet?url='+eu+'&text='+np;
   case 'in': return 'https://www.linkedin.com/sharing/share-offsite/?url='+eu;
-  case 'em': return 'mailto:?subject='+et+'&body='+encodeURIComponent(s?(u+'\n'+site(s,false)):(t+'\n'+u));
-  case 'sms': return 'sms:?&body='+encodeURIComponent(block(u,t,s,false));
+  case 'em': return 'mailto:?subject='+et+'&body='+encodeURIComponent(so?site(s,false):(s?(u+'\n'+site(s,false)):(t+'\n'+u)));
+  case 'sms': return 'sms:?&body='+encodeURIComponent(so?site(s,false):block(u,t,s,false));
   case 'pin': return 'https://pinterest.com/pin/create/button/?url='+eu+'&description='+np+(img?'&media='+encodeURIComponent(img):'');
   case 'rd': return 'https://www.reddit.com/submit?url='+eu+'&title='+et;
  }
@@ -88,15 +89,15 @@ function build(){
  document.body.appendChild(d);
  return d;
 }
-function fill(u,t,img,s){
- var g=sheetEl.querySelector('.shgrid'),i,it,el,cp=s?block(u,t,s,true):u;
+function fill(u,t,img,s,so){
+ var g=sheetEl.querySelector('.shgrid'),i,it,el,cp=so?site(s,true):(s?block(u,t,s,true):u);
  g.innerHTML='';
  for(i=0;i<ITEMS.length;i++){
   it=ITEMS[i];
   if(it.copy){el=document.createElement('button');el.type='button';}
   else{
    el=document.createElement('a');
-   el.href=link(it.k,u,t,img,s);
+   el.href=link(it.k,u,t,img,s,so);
    el.rel='noopener noreferrer';
    if(it.k!=='em'&&it.k!=='sms'&&it.k!=='ms') el.target='_blank';
   }
@@ -107,25 +108,25 @@ function fill(u,t,img,s){
   g.appendChild(el);
  }
 }
-function openSheet(u,t,img,s){
+function openSheet(u,t,img,s,so){
  if(!sheetEl) sheetEl=build();
  sheetEl.className='shade';
  sheetEl.querySelector('.shurl').textContent=u;
- fill(u,t,img,s);
+ fill(u,t,img,s,so);
  sheetEl.hidden=false;
  document.body.classList.add('shopen');
  var x=sheetEl.querySelector('.shx');
  if(x) x.focus();
 }
-function share(u,t,img,s){
+function share(u,t,img,s,so){
  if(navigator.share){
   try{
-   var p=s?navigator.share({title:t,text:block(u,t,s,true)}):navigator.share({title:t,url:u});
+   var p=(s||so)?navigator.share({title:t,text:(so?site(s,true):block(u,t,s,true))}):navigator.share({title:t,url:u});
    if(p&&p.then){p.then(function(){},function(err){if(err&&err.name==='AbortError')return;openSheet(u,t,img,s)});return;}
    return;
   }catch(e){}
  }
- openSheet(u,t,img,s);
+ openSheet(u,t,img,s,so);
 }
 document.addEventListener('click',function(ev){
  var el=ev.target;
@@ -137,7 +138,8 @@ document.addEventListener('click',function(ev){
  var t=el.getAttribute('data-title')||document.title;
  var img=el.getAttribute('data-img')||'';
  var s=el.getAttribute('data-site')||'';
- share(u,t,img,s);
+ var so=el.hasAttribute('data-siteonly');
+ share(u,t,img,s,so);
 });
 document.addEventListener('keydown',function(ev){
  if((ev.key==='Escape'||ev.keyCode===27)&&sheetEl&&!sheetEl.hidden){ev.preventDefault();close();}
