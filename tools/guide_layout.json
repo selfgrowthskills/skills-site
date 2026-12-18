@@ -34,5 +34,9 @@
  "money-management": {
   "cards": true,
   "videos_first": true
+ },
+ "long-term-wealth": {
+  "cards": true,
+  "videos_first": true
  }
 }
