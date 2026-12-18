@@ -1087,7 +1087,7 @@ def acard(a):
       f'<span class="mimg"><img src="{img}" alt="" loading="lazy" width="480" height="360"></span>'
       f'<span class="mbody"><span class="mt at">{E(a["name"])}</span><span class="msub">{E(a.get("short",""))}</span>'
       f'<span class="mg">دليل عملي بالخطوات</span><span class="mcount">{vcount(act_count(a))}</span></span></a>'
-      f'<div class="vfoot">{map_share("map-"+a["slug"]+".html",a["name"],SITE+img)}</div></div>')
+      f'<div class="vfoot">{map_share("map-"+a["slug"]+".html",a["name"],(img if img.startswith("http") else SITE+img))}</div></div>')
 def mcard(vid,t=None):
     i=mv(vid)
     if not i: return ''
@@ -1107,7 +1107,7 @@ def mcard(vid,t=None):
       +(f'<span class="dur">{d}</span>' if d else '')
       +f'</span><span class="mbody"><span class="mt">{E(ttl)}</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
       f'<div class="vfoot"><a class="dlink" href="{detail}">الوصف والتفاصيل</a>'
-      f'{map_share(detail,ttl,SITE+img)}</div></div>')
+      f'{map_share(detail,ttl,img)}</div></div>')
 # أوصاف اتسحبت أوتوماتيك من يوتيوب (مش مكتوبة بإيد صاحب الموقع)
 _APATH=next((x for x in ('tools/auto_descriptions.json','auto_descriptions.json','../tools/auto_descriptions.json') if os.path.exists(x)),None)
 _AUTO={x['id'] for x in json.load(open(_APATH,encoding='utf8'))} if _APATH else set()
