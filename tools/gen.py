@@ -1352,6 +1352,23 @@ for _g in GUIDES:
             _pg=_pg.replace('</head>','<style>.gmorecards{display:grid;gap:12px;margin:14px 0}'
                              '.gmorecards .mcard{max-width:560px}</style></head>',1)
         w(_p,_pg)
+# ---- الأدلة اللي اتدمجت: صفحاتها القديمة بتحوّل للدليل الجديد (مفيش لينك بيقع)
+REDIRECTS={'gyms':'sports-gyms','sports-clubs':'sports-gyms'}
+for _old,_new in REDIRECTS.items():
+    _tgt='map-guide-'+_new+'.html'
+    _nm=next((x['name'] for _gg in GUIDES for x in _gg['guides'] if x['slug']==_new),'خريطة مشروعك')
+    w('map-guide-'+_old+'.html',
+      '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+      '<meta name="viewport" content="width=device-width,initial-scale=1">'
+      '<title>'+E(_nm)+' | خريطة مشروعك</title>'
+      '<link rel="canonical" href="'+SITE+_tgt+'">'
+      '<meta name="robots" content="noindex,follow">'
+      '<meta http-equiv="refresh" content="0;url='+_tgt+'">'
+      '<script>location.replace('+repr(_tgt)+')</script>'
+      '</head><body style="font-family:system-ui,Tahoma,sans-serif;padding:24px;text-align:center">'
+      '<p>الدليل ده بقى جزء من <a href="'+_tgt+'">'+E(_nm)+'</a>.</p>'
+      '</body></html>')
+
 # ---- أنشطة قسم التطوير الذاتي: بتظهر جوه صفحة القسم نفسها (self-growth.html)
 _sgacts=[a for a in MAP['activities'] if a.get('parent')]
 if _sgacts:
@@ -1605,7 +1622,7 @@ json.dump(dict(cnt=cnt,latest=[i['id'] for i in latestV+latestS],items=len(items
 # ---- sitemap.xml: كل الصفحات المتولدة (تتجدد مع كل بناء)
 import glob as _glob
 _today=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
-_pages=[p for p in sorted(_glob.glob('*.html'))+sorted(_glob.glob('m/*.html'))+sorted(_glob.glob('v/*.html')) if p!='404.html']
+_pages=[p for p in sorted(_glob.glob('*.html'))+sorted(_glob.glob('m/*.html'))+sorted(_glob.glob('v/*.html')) if p!='404.html' and p not in ('map-guide-gyms.html','map-guide-sports-clubs.html')]
 _locs=[SITE if p=='index.html' else SITE+p for p in _pages]
 # صفحة الفلتر بتتنسخ من tools/filter.html في الوركفلو، مش بتتولد هنا
 _locs.append(SITE+'filter.html')

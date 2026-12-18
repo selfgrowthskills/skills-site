@@ -18,9 +18,6 @@
   "cards": true,
   "videos_first": true
  },
- "sports-clubs": {
-  "videos_first": true
- },
  "realestate": {
   "videos_first": true
  },
@@ -51,15 +48,15 @@
   "cards": true,
   "videos_first": true
  },
- "gyms": {
-  "cards": true,
-  "videos_first": true
- },
  "personal-care": {
   "cards": true,
   "videos_first": true
  },
  "invest-basics": {
+  "cards": true,
+  "videos_first": true
+ },
+ "sports-gyms": {
   "cards": true,
   "videos_first": true
  }

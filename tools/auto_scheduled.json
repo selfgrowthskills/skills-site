@@ -2,21 +2,6 @@
  "videos": [
   {
    "order": 0,
-   "id": "Y6O-tkTLUos",
-   "title": "أسرار إدارة النوادي الرياضية.. 12 طريقة لزيادة الاشتراكات والأرباح",
-   "url": "https://youtu.be/Y6O-tkTLUos",
-   "at": "2026-12-14T21:05:33.003653+00:00",
-   "date": "2026-12-14",
-   "time": "21:05",
-   "cat": null,
-   "section": null,
-   "activity": "sports-clubs",
-   "activity_name": "دليل إدارة الأندية الرياضية",
-   "band": null,
-   "note": "auto: نوادي رياضية"
-  },
-  {
-   "order": 0,
    "id": "he5QBkAm_UY",
    "title": "أسرار إدارة محلات الحيوانات الأليفة.. 12 حل يفرقوا في مبيعاتك ",
    "url": "https://youtu.be/he5QBkAm_UY",
@@ -44,21 +29,6 @@
    "activity_name": "دليل إدارة المتاجر الإلكترونية",
    "band": null,
    "note": "قرار محمد: التجارة الإلكترونية والعمل الحر، مش النقل والشحن"
-  },
-  {
-   "order": 0,
-   "id": "14RkCt7l56c",
-   "title": "إزاي تخلي المشترك يجدد اشتراكه؟ أسرار نجاح وإدارة الجيم",
-   "url": "https://youtu.be/14RkCt7l56c",
-   "at": "2026-12-17T19:31:17.884819+00:00",
-   "date": "2026-12-17",
-   "time": "19:31",
-   "cat": null,
-   "section": null,
-   "activity": "gyms",
-   "activity_name": "دليل إدارة صالات الألعاب الرياضية",
-   "band": null,
-   "note": "auto: جيم, صالات ألعاب"
   },
   {
    "order": 0,
