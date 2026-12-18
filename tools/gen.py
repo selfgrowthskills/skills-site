@@ -1300,7 +1300,7 @@ for _g in GUIDES:
                   '<div class="gphead"><span class="gptitle">بنود عملية</span>'
                   '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'
                   +_pane+'</div></div>')
-            _gm=('<p class="gvline">'+vcount(len(_cards))+' في الدليل ده</p>'
+            _cardhtml=('<p class="gvline">'+vcount(len(_cards))+' في الدليل ده</p>'
                  '<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                  '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>'
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
@@ -1318,7 +1318,8 @@ for _g in GUIDES:
                  'var vis=!d.hasAttribute("hidden");if(vis){d.setAttribute("hidden","")}else{d.removeAttribute("hidden")}'
                  'this.setAttribute("aria-expanded",vis?"false":"true");'
                  'this.textContent=vis?"شوف باقي البنود":"اقفل الباقي";});}'
-                 '})();</script>')+_gm
+                 '})();</script>')
+            _gm=(_cardhtml if _cards else ('<p class="gvline">'+vcount(len(_vl))+' في الدليل ده</p><div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         if _gi:
             _body=_gi+_hero+_gm+_gf+_rest
