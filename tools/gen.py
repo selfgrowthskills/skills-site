@@ -1296,7 +1296,7 @@ for _g in GUIDES:
                 _btns=((('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
                            ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
                        +'<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
-                       +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],None,'مشاركة',cls='gvbtn',aria='مشاركة الفيديو'))
+                       +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],'https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg','مشاركة',cls='gvbtn',aria='مشاركة الفيديو',site=SITE))
                 _cards.append('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
                   '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
                   '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
