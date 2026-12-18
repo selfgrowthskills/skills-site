@@ -1300,7 +1300,8 @@ for _g in GUIDES:
                   '<div class="gphead"><span class="gptitle">بنود عملية</span>'
                   '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'
                   +_pane+'</div></div>')
-            _gm=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
+            _gm=('<p class="gvline">'+vcount(len(_cards))+' في الدليل ده</p>'
+                 '<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                  '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>'
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
