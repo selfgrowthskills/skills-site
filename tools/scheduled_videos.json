@@ -312,10 +312,10 @@
    "time": "19:30",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": "accessories",
-   "activity_name": "دليل إدارة محلات الإكسسوارات",
+   "activity": null,
+   "activity_name": null,
    "band": 1,
-   "note": "بضاعة كتير ومبيعات ضعيفة"
+   "note": "دليل الموبايلات والصيانة (قرار محمد)"
   },
   {
    "order": 22,

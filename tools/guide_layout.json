@@ -59,5 +59,13 @@
  "sports-gyms": {
   "cards": true,
   "videos_first": true
+ },
+ "mobiles": {
+  "cards": true,
+  "videos_first": true
+ },
+ "watches": {
+  "cards": true,
+  "videos_first": true
  }
 }
