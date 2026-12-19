@@ -1110,8 +1110,8 @@ GV=json.load(open(_gvpath,encoding='utf8')) if _gvpath else {'guides':{},'all':[
 _laypath=next((x for x in ('tools/guide_layout.json','guide_layout.json','../tools/guide_layout.json') if os.path.exists(x)),None)
 LAY=json.load(open(_laypath,encoding='utf8')) if _laypath else {}
 # Scheduled activity assignments take priority over the older named guide lists.
-_sched_guide_ids={v['id'] for v in SCHED if v.get('activity')}
-for _guide in GV.get('guides',{}).values():
+for _gs_slug,_guide in GV.get('guides',{}).items():
+    _sched_guide_ids={v['id'] for v in SCHED if v.get('activity')==_gs_slug}
     _guide['v']=[row for row in _guide['v'] if row[0] not in _sched_guide_ids]
 _gp_path=next((x for x in ('tools/guides.json','guides.json','../tools/guides.json') if os.path.exists(x)),'tools/guides.json')
 GUIDES=json.load(open(_gp_path,encoding='utf8'))['groups']
@@ -1335,13 +1335,13 @@ for _g in GUIDES:
             _vmap=_gd.get('videos') or {}
             if _gv.get('reuse_items'):
                 _itm={}; _vmap={}
-                for _gs,_gdv in GI.items():
-                    if _gs.startswith('_'): continue
+                _ord=[_x['slug']]+[g for g in GI if not g.startswith('_') and g!=_x['slug']]
+                for _gs in _ord:
+                    _gdv=GI.get(_gs) or {}
                     for _it in _gdv.get('items',[]): _itm.setdefault(_it['id'],_it)
                     for _vid,_iids in (_gdv.get('videos') or {}).items():
-                        _cur=_vmap.setdefault(_vid,[])
-                        for _iid in _iids:
-                            if _iid not in _cur: _cur.append(_iid)
+                        if _vmap.get(_vid): continue
+                        _vmap[_vid]=list(_iids)
             _durs=_gv.get('dur') or {}
             _rev={}
             for _vid,_ids in _vmap.items():
