@@ -82,5 +82,15 @@
   "cards": true,
   "videos_first": true,
   "vcard": true
+ },
+ "psychology": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "management": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
  }
 }

@@ -487,9 +487,13 @@ def withrelcss(h):
                      '<link rel="stylesheet" href="assets/style.css">'+RELCSS,1)
 # ---- بلوك صفحة الفيديو: سطر «الفيديو ده جوه دليل …» + كارتين «شوف كمان»
 VGUIDE={}
-for _vgrp in _GD0:
+# الأدلة الجديدة بتتأخر في الترتيب عشان سطر «الفيديو ده جوه دليل» في الصفحات القديمة ما يتغيرش
+_VG_DEFER=('psychology','management')
+for _vpass in (0,1):
+  for _vgrp in _GD0:
     for _vx in _vgrp['guides']:
         if _vx.get('hidden'): continue
+        if (_vx['slug'] in _VG_DEFER) != (_vpass==1): continue
         _gs=_vx['slug']
         _gv=(_GV0.get('guides',{}).get(_gs) or {})
         _gids=[r[0] for r in (_gv.get('v') or [])]

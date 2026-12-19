@@ -11,6 +11,10 @@
     {
      "slug": "time-focus",
      "name": "إدارة الوقت والتركيز"
+    },
+    {
+     "slug": "psychology",
+     "name": "دليل فهم النفس والتفكير"
     }
    ]
   },
@@ -44,6 +48,10 @@
      "slug": "business-success",
      "name": "أسرار نجاح مشروعك وزيادة الأرباح",
      "cat": "projects"
+    },
+    {
+     "slug": "management",
+     "name": "دليل الإدارة والقيادة والوظيفة"
     }
    ]
   },
