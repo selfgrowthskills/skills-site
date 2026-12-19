@@ -1222,7 +1222,8 @@ _gp.append('<details class="agrp"><summary><span class="agrpt">التطوير ا
            '<li><a href="cat-success.html">النجاح والتحفيز والتغيير</a></li>'
            '<li><a href="map-focus.html">التركيز والوقت والعادات</a></li>'
            '<li><a href="self-growth.html">صفحة التطوير الذاتي</a></li>'
-           '<li><a href="map-guide-success-motivation.html">دليل النجاح والتحفيز</a></li></ul></details>')
+           '<li><a href="map-guide-success-motivation.html">دليل النجاح والتحفيز</a></li>'
+           '<li><a href="map-guide-time-focus.html">إدارة الوقت والتركيز</a></li></ul></details>')
 _dd=('<details class="actdd"><summary aria-haspopup="true">الأنشطة'
      '<svg class="chev" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'
      '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
