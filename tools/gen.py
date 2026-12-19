@@ -145,6 +145,19 @@ cnt={c:{'V':0,'S':0} for c in ORDER}
 for i in items: cnt[i['c']][i['k']]+=1
 for _pc,_pids in PIN.items():
     cnt[_pc]['V']+=sum(1 for _x in _pids if _x in byid and byid[_x]['c']!=_pc)
+# عدّاد القسم = فيديوهات القناة في القسم + فيديوهات الأدلة المربوطة بالقسم (ربط مش نقل)
+def _jpath(n):
+    return next((x for x in ('tools/'+n,n,'../tools/'+n) if os.path.exists(x)),None)
+_GV0=json.load(open(_jpath('guide_videos.json'),encoding='utf8')) if _jpath('guide_videos.json') else {'guides':{}}
+_GD0=json.load(open(_jpath('guides.json'),encoding='utf8'))['groups'] if _jpath('guides.json') else []
+def cat_count(c):
+    ids={i['id'] for i in items if i['k']=='V' and i['c']==c}
+    for _g in _GD0:
+        for _x in _g['guides']:
+            if _x.get('cat')==c:
+                for _r in ((_GV0.get('guides',{}).get(_x['slug']) or {}).get('v') or []):
+                    ids.add(_r[0])
+    return len(ids)
 # latest per type, newest first
 latestV=[i for i in items if i['k']=='V'][:4]
 latestS=[i for i in items if i['k']=='S'][:4]
@@ -486,12 +499,12 @@ hub('self-growth.html','التطوير الذاتي','افهم نفسك وطوّ
 hub('life-success.html','النجاح في الحياة','المال والاستثمار وبناء حياة أكثر أماناً واستقراراً.',['money','stocks'])
 # ---- categories page (image cards, most videos first)
 def pcard(c):
-    n,s=CATINFO[c]; v=cnt[c]['V']
+    n,s=CATINFO[c]; v=cat_count(c)
     return (f'<a class="pcard" href="cat-{c}.html" style="--c:{COL[c]}"><img src="assets/cat-{c}.jpg" alt="{n}" loading="lazy" width="433" height="272">'
       f'<span class="pb"><span class="pn">{vcount(v)}</span><span class="go">←</span></span></a>')
 _p=head('الأقسام | مهارات النجاح','اختر القسم اللي يناسبك وابدأ التعلم','categories.html')
 _p+=f'''<main class="wrap"><div class="phead"><h1>الأقسام</h1><p>اختر القسم اللي يناسبك وابدأ التعلم</p></div>
-<div class="pgrid">{''.join(pcard(c) for c in sorted(ORDER,key=lambda c:-cnt[c]['V']))}</div></main>'''+foot()
+<div class="pgrid">{''.join(pcard(c) for c in sorted(ORDER,key=lambda c:-cat_count(c)))}</div></main>'''+foot()
 w('categories.html',_p)
 # ---- start here page
 PATHS=[
