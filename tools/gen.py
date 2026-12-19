@@ -517,7 +517,7 @@ def vguideblock(i):
                  '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
                  '<span class="mbody"><span class="mt">'+E(_d['t'])+'</span><span class="mg">دليل عملي بالخطوات</span></span></a></div>')
     _out=('<section class="vguide"><p class="vguideline">الفيديو ده جوه <a href="map-guide-'+_slug+'.html">'+E(_lbl)+'</a></p>')
-    if _cards: _out+='<p class="vglbl">شوف كمان</p><div class="vgrid">'+_cards+'</div>'
+    if _cards: _out+='<p class="vglbl">فيديوهات ذات صلة</p><div class="vgrid">'+_cards+'</div>'
     return _out+'</section>'
 # ---- باقي فيديوهات نفس الموضوع في صفحة تفاصيل الفيديو (نفس القسم)
 def vrel(i):
