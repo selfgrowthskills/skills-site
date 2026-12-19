@@ -1,5 +1,5 @@
 import json,re
-CATS=['money','success','stocks','time','sales','psych','mgmt','realestate']
+CATS=['money','success','stocks','time','sales','psych','mgmt','realestate','projects']
 RULES=[
 ('realestate',r'شقة|شقق|الشقه|عقار|العمارة|عمارة|صيانة|عربون|الملاك|ايجار|إيجار|تمليك|سكن'),
 ('stocks',r'سهم|أسهم|اسهم|الأسهم|البورص|التداول|صفقة|الصفقه|صفقه|مستثمر|الاستثمار|استثمار|تحليل|السوق|هبوط|صعود|رأس المال|راس المال|رأس مالك|المضاربة|شارت|فني'),

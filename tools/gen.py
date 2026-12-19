@@ -18,12 +18,13 @@ CATINFO={
 'psych':('فهم النفس والتفكير','psych'),
 'mgmt':('الإدارة والقيادة والوظيفة','mgmt'),
 'realestate':('العقارات','realestate'),
+'projects':('إدارة المشروعات والأعمال','projects'),
 }
-COL={'money':'#f5b014','success':'#f97316','stocks':'#16a34a','time':'#0ea5e9','sales':'#ec4899','psych':'#8b5cf6','mgmt':'#0891b2','realestate':'#ca8a04'}
-ORDER=['money','success','stocks','time','sales','psych','mgmt','realestate']
+COL={'money':'#f5b014','success':'#f97316','stocks':'#16a34a','time':'#0ea5e9','sales':'#ec4899','psych':'#8b5cf6','mgmt':'#0891b2','realestate':'#ca8a04','projects':'#1d4ed8'}
+ORDER=['money','success','stocks','time','sales','projects','psych','mgmt','realestate']
 # كروت إضافية مثبّتة في أول قسم: الفيديو بيفضل في قسمه الأساسي وبيظهر كمان أول كارت هنا
 PIN={}
-FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24}
+FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24, 'إدارة المشروعات والأعمال': 3.95}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
 HCSS='@media(min-width:1201px){.top .bar{min-width:0}.top .nav{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}.top .nav::-webkit-scrollbar{display:none}.top .nav a{flex:0 0 auto;padding:7px 9px}.top .bname{display:none}}@media(min-width:1201px) and (max-width:1299px){.top .nav a{padding:6px 7px;font-size:12.5px}}@media(min-width:761px) and (max-width:1200px){.top .burger{display:block;margin-inline-start:auto}.top .bar{flex-wrap:wrap;min-height:60px;padding-block:6px;gap:8px}.top .nav{display:none;order:5;flex:0 0 100%;flex-direction:column;margin:0 0 8px;gap:2px}.top .nav.open{display:flex}.top .nav a{padding:11px 14px;font-size:15px}.top .bname{display:inline}}'
 DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json')) if (d.get('desc') or '').strip()}
@@ -229,6 +230,16 @@ def dur(d):
 YT_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>'
 FB_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.9.3-1.5 1.600-1.500h1.700V3.400c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.400-4 4.100v2.400H7.700V13h2.700v8z"/></svg>'
 SITE='https://selfgrowthskills.github.io/skills-site/'
+# صفحات أدلة لسه فاضية بس مطلوب تعرض شكلها الكامل (الوصف/التفاصيل/البنود العملية/المشاركة)
+EMPTY_FULL={
+ 'business-success':{
+  'desc':'الدليل ده بيجمع فيديوهات إدارة المشروعات والأعمال: فهم السوق واحتياجات العملاء، أسباب ضعف المبيعات وتراجع الأرباح، وإزاي تطور الإدارة والتسويق وتبني مشروعًا أكثر نجاحًا واستقرارًا.',
+  'details':['عدد الفيديوهات في الدليل بيتحسب من الفيديوهات المنشورة على القناة فعلًا، مش من أي رقم تاني.',
+             'البنود العملية بتتكتب من كلام كل فيديو نفسه، من غير أي إضافة من عندنا.',
+             'الدليل بيتحدّث تلقائيًا مع كل فيديو جديد ينزل ويخص القسم.',
+             'كل فيديو ليه زرار «الوصف والتفاصيل» وزرار «مشاركة» جانب بنوده العملية.'],
+ },
+}
 # ---- Google Analytics 4 (gtag) ----
 GA_ID='G-6JXD0CVE8X'
 GTAG=('<script async src="https://www.googletagmanager.com/gtag/js?id='+GA_ID+'"></script>'
@@ -398,6 +409,8 @@ for c in ORDER:
 <div class="tabs" role="tablist"><button class="tab on" data-tab="v{c}" role="tab">الفيديوهات ({_nv})</button><button class="tab" data-tab="s{c}" role="tab">الشورتس ({len(ss)})</button></div>
 <div class="panel" id="pv{c}">{grid(vs,'v'+c,'',cat_extra(_sch))}</div><div class="panel" id="ps{c}" hidden>{grid(ss,'s'+c,'shorts')}</div>
 </main>'''+foot()
+    if _nv==0 and not ss:
+        p=p.replace('</head>','<meta name="robots" content="noindex,follow"></head>',1)
     w(f'cat-{c}.html',p)
 RELCSS=('<style>'
  '.gcard{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dbe6f7;border-inline-start:5px solid #f5b014;border-radius:14px;padding:14px 16px;margin:24px 0 4px;text-decoration:none;color:inherit;box-shadow:0 6px 18px #0d22570f;transition:border-color .15s,box-shadow .15s}'
@@ -971,7 +984,7 @@ def _tint(h,p):
     h=h.lstrip('#'); r,gg,b=[int(h[i:i+2],16) for i in (0,2,4)]
     f=lambda c:round(c+(255-c)*p)
     return '#%02x%02x%02x'%(f(r),f(gg),f(b))
-CAT2PATH={'money':'money','success':'self','stocks':'stocks','time':'time','sales':'sales','psych':'mind','mgmt':'work','realestate':'re'}
+CAT2PATH={'money':'money','success':'self','stocks':'stocks','time':'time','sales':'sales','psych':'mind','mgmt':'work','realestate':'re','projects':'work'}
 _placed={x for p in PATHS for _,ids in p['groups'] for x in ids}
 _extra={}
 for _i in items:
@@ -1243,6 +1256,10 @@ for _g in GUIDES:
             _vl.append((_r[0],_r[1],None,True))
         for _r in _lay.get('add',[]):
             _vl.append((_r[0],_r[1] or (mv(_r[0]) or {}).get('t') or '',_r[2] if len(_r)>2 else None,True))
+        if _x.get('cat'):
+            for _i2 in items:
+                if _i2['k']=='V' and _i2.get('c')==_x['cat']:
+                    _vl.append((_i2['id'],_i2['t'],None,True))
         _seen=set()
         _vl=[z for z in _vl if not (z[0] in _seen or _seen.add(z[0]))]
         _wd=[z for z in _vl if z[2]]
@@ -1336,13 +1353,24 @@ for _g in GUIDES:
         _isempty=(not _pub) and (not _gi) and (not _gm)
         if _isempty:
             _act=_x['name']
-            for _pre in ('دليل إدارة ','دليل '):
-                if _act.startswith(_pre):
-                    _act=_act[len(_pre):]; break
+            if _x.get('cat'):
+                _act=CATINFO.get(_x['cat'],(_x['name'],''))[0]
+            else:
+                for _pre in ('دليل إدارة ','دليل '):
+                    if _act.startswith(_pre):
+                        _act=_act[len(_pre):]; break
             _sect=('map-%s.html'%_x['activity']) if _x.get('activity') else 'map.html#acts'
             _body=('<div class="gempty"><p class="gvline">الدليل ده لسه بيتجهّز — قريبًا هتلاقي هنا فيديوهات '+E(_act)+'</p>'
                    '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a>'
                    '<p class="glinks"><a href="map.html">← خريطة مشروعك</a><a href="'+_sect+'">'+E(_g['name'])+'</a></p></div>')
+            _full=EMPTY_FULL.get(_x['slug'])
+            if _full:
+                _body+=('<div class="gblock gbp"><h2>بنود عملية</h2>'
+                        '<p class="gbempty">لسه مفيش بنود عملية في الدليل ده. أول ما ينزل أول فيديو، بنكتب من كلامه ٣–٦ بنود عملية، وكل بند معاه «خطوة التنفيذ».</p></div>'
+                        '<div class="gblock"><h2>الوصف</h2><p>'+E(_full['desc'])+'</p></div>'
+                        '<div class="gblock"><h2>التفاصيل</h2><ul>'+''.join('<li>'+E(_d)+'</li>' for _d in _full['details'])+'</ul></div>'
+                        '<div class="gblock"><h2>مشاركة</h2><p>ابعت الدليل لأي حد بيدير مشروع أو ناوي يبدأ.</p>'
+                        '<div class="shrow">'+shbtn(SITE+'map-guide-'+_x['slug']+'.html',_x['name'],SITE+'assets/cat-projects.jpg','مشاركة الدليل',aria='مشاركة الدليل',site=SITE)+'</div></div>')
             _cch=''.join(mcard(z[0],z[1]) for z in _vl)
             if _cch:
                 _body+='<div class="mgrid">'+_cch+'</div>'
@@ -1371,7 +1399,10 @@ for _g in GUIDES:
                 '.gempty .gvline{font-size:16px;margin:0 0 16px;line-height:1.6}'
                 '.gempty .glinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0;font-size:14px;color:#42526e}'
                 '.gempty .glinks a{display:inline-block;margin:4px 3px 0;padding:6px 13px;border:1px solid #cfdcf3;border-radius:999px;background:#f6f9ff;color:#1b56b3;text-decoration:none;font-weight:700}'
+                
                 '</style></head>',1)
+        if _isempty and EMPTY_FULL.get(_x['slug']):
+            _pg=_pg.replace('</head>','<style>.gblock{background:#fff;border:1px solid #e3ebfa;border-radius:16px;padding:18px 16px;box-shadow:0 8px 24px #0d22570d;margin:0 0 14px}.gblock h2{font-size:17px;margin:0 0 10px;color:#0d2257}.gblock p{margin:0;line-height:1.8;font-size:15px;color:#243b53}.gblock ul{margin:0;padding:0 18px 0 0;font-size:15px;line-height:1.8;color:#243b53}.gblock li{margin:0 0 8px}.gblock .gbempty{color:#42526e}.gbp{border-color:#cfe0ff;background:#f7faff}.gblock .shrow{display:flex;justify-content:flex-start;margin-top:10px}.gblock .shrow .shbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid #cfdcf3;border-radius:999px;background:#f6f9ff;color:#1b56b3;font-weight:700;font-size:14px}</style></head>',1)
         if _lay.get('cards'):
             _pg=_pg.replace('</head>','<style>.gmorecards{display:grid;gap:12px;margin:14px 0}'
                              '.gmorecards .mcard{max-width:560px}</style></head>',1)
@@ -1648,10 +1679,11 @@ import glob as _glob
 _today=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 def _empty_guide(p):
     """صفحة دليل من غير أي فيديو ولا بنود ولا أسئلة = فاضية: مش بتتحط في السايتماب (الصفحة نفسها بتفضل موجودة)"""
-    if not (p.startswith('map-guide-') and p.endswith('.html')): return False
+    if not p.endswith('.html'): return False
     try: _t=open(p,encoding='utf8').read()
     except Exception: return False
     if 'name="robots" content="noindex' in _t: return True
+    if not p.startswith('map-guide-'): return False
     return ('i.ytimg.com' not in _t) and ('class="gitem"' not in _t) and ('class="gfaq"' not in _t)
 _pages=[p for p in sorted(_glob.glob('*.html'))+sorted(_glob.glob('m/*.html'))+sorted(_glob.glob('v/*.html')) if p!='404.html' and p not in ('map-guide-gyms.html','map-guide-sports-clubs.html') and not _empty_guide(p)]
 _locs=[SITE if p=='index.html' else SITE+p for p in _pages]

@@ -33,6 +33,17 @@
    ]
   },
   {
+   "slug": "business",
+   "name": "إدارة المشروعات والأعمال",
+   "guides": [
+    {
+     "slug": "business-success",
+     "name": "أسرار نجاح مشروعك وزيادة الأرباح",
+     "cat": "projects"
+    }
+   ]
+  },
+  {
    "slug": "retail",
    "name": "المحلات التجارية والتجزئة",
    "guides": [
