@@ -5,7 +5,9 @@
   "videos_first": true
  },
  "freelance": {
-  "videos_first": true
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
  },
  "property-maintenance": {
   "cards": true,
