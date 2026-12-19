@@ -470,11 +470,51 @@ RELCSS=('<style>'
  '.relt{display:block;font-size:13.5px;line-height:1.65;padding:9px 10px 11px;font-weight:700;color:#12233f}'
  '@media(max-width:620px){.relgrid{grid-template-columns:1fr 1fr;gap:10px}.relt{font-size:12.5px;padding:8px 8px 10px}'
  '.gcard{padding:13px 14px;gap:10px;flex-direction:column;align-items:stretch}.gcardn{font-size:17px}.gcardgo{text-align:center;padding:11px 14px}}'
+ '.vguide{margin:30px 0 4px;padding-top:20px;border-top:1px solid #e6e9f0}'
+ '.vguideline{margin:0 0 14px;font-size:15px;line-height:1.8;color:#42526e}'
+ '.vguideline a{color:#1d4ed8;font-weight:800;text-decoration:none;border-bottom:1px solid #bcd0f7}'
+ '.vguideline a:hover{border-bottom-color:#1d4ed8}'
+ '.vglbl{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--navy)}'
+ '.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}'
+ '.gvcard{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:12px;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}'
+ '.gvcard:hover,.gvcard:focus-within{border-color:#9fbcf0;box-shadow:0 6px 16px #0d22571a}'
+ '.gvcard .mlink{display:block;text-decoration:none;color:inherit}'
+ '@media(max-width:700px){.vgrid{grid-template-columns:1fr;gap:12px}}'
  '</style>')
 def withrelcss(h):
     # ستايل كارت الدليل وقسم «باقي فيديوهات نفس الموضوع»: inline في صفحات الحلقات وتفاصيل الفيديو
     return h.replace('<link rel="stylesheet" href="assets/style.css">',
                      '<link rel="stylesheet" href="assets/style.css">'+RELCSS,1)
+# ---- بلوك صفحة الفيديو: سطر «الفيديو ده جوه دليل …» + كارتين «شوف كمان»
+VGUIDE={}
+for _gs,_gv in _GV0.get('guides',{}).items():
+    _rm={v['id'] for v in SCHED if v.get('activity')==_gs}
+    _gids=[r[0] for r in (_gv.get('v') or []) if r[0] not in _rm]
+    _gids+=[v['id'] for v in sched_for_guide(_gs) if v['id'] not in _gids]
+    for _ix,_vid in enumerate(_gids):
+        VGUIDE.setdefault(_vid,(_gs,_gv.get('name') or _gs,_gids,_ix))
+def vguideblock(i):
+    e=VGUIDE.get(i['id'])
+    if not e: return ''
+    _slug,_name,_ids,_ix=e
+    _lbl=_name if _name.startswith('دليل') else 'دليل '+_name
+    _nxt=[v for v in _ids[_ix+1:] if v!=i['id']][:2]
+    if len(_nxt)<2:
+        for _v in reversed([x for x in _ids[:_ix] if x!=i['id']]):
+            if len(_nxt)>=2: break
+            if _v not in _nxt: _nxt.append(_v)
+    _cards=''
+    for _vid in _nxt:
+        _d=byid.get(_vid)
+        if not _d: continue
+        _dd=dur(_d.get('d'))
+        _cards+=('<div class="gvcard"><a class="mlink" href="v/'+_vid+'.html">'
+                 '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_vid+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
+                 '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
+                 '<span class="mbody"><span class="mt">'+E(_d['t'])+'</span><span class="mg">دليل عملي بالخطوات</span></span></a></div>')
+    _out=('<section class="vguide"><p class="vguideline">الفيديو ده جوه <a href="map-guide-'+_slug+'.html">'+E(_lbl)+'</a></p>')
+    if _cards: _out+='<p class="vglbl">شوف كمان</p><div class="vgrid">'+_cards+'</div>'
+    return _out+'</section>'
 # ---- باقي فيديوهات نفس الموضوع في صفحة تفاصيل الفيديو (نفس القسم)
 def vrel(i):
     pool=[x['id'] for x in items if x['k']=='V' and x['c']==i['c'] and x['id']!=i['id'] and x['id'] in DESC]
@@ -505,7 +545,7 @@ for i in items:
     p+=f'''<main class="wrap vpage" style="--c:{COL[i['c']]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="cat-{i['c']}.html">{n}</a> / <span>تفاصيل الفيديو</span></nav>
 <article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
 <div class="vinfo"><h1>{E(i['t'])}</h1><div class="vdesc">{fmt(DESC[i['id']])}</div>
-<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div></div></div></article>{vrel(i)}</main>'''+foot()
+<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
     open(f"v/{i['id']}.html",'w',encoding='utf8').write(withrelcss(fixw(p)))
 # ---- hubs
 def hub(fn,title,sub,cats):
