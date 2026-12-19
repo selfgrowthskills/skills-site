@@ -492,8 +492,7 @@ for _vgrp in _GD0:
         if _vx.get('hidden'): continue
         _gs=_vx['slug']
         _gv=(_GV0.get('guides',{}).get(_gs) or {})
-        _rm={v['id'] for v in SCHED if v.get('activity')==_gs}
-        _gids=[r[0] for r in (_gv.get('v') or []) if r[0] not in _rm]
+        _gids=[r[0] for r in (_gv.get('v') or [])]
         _gids+=[v['id'] for v in sched_for_guide(_gs) if v['id'] not in _gids]
         _name=_gv.get('name') or _vx.get('name') or _gs
         for _ix,_vid in enumerate(_gids):
