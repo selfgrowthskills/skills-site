@@ -163,6 +163,11 @@ for _gg0 in _GD0:
         for _sg0 in (_e0.get('short_groups') or []):
             for _r0 in _sg0['v']:
                 _GCS.setdefault(_c0,[]).append(_r0[0])
+for _cc in set(list(_GCV.keys()) + list(_GCS.keys())):
+    _vs=set(_GCV.get(_cc, []))
+    cnt[_cc]['V']+=sum(1 for _x in _vs if not (_x in byid and byid[_x]['c']==_cc))
+    _ss=set(_GCS.get(_cc, []))
+    cnt[_cc]['S']+=sum(1 for _x in _ss if not (_x in byid and byid[_x]['c']==_cc))
 def cat_count(c):
     ids={i['id'] for i in items if i['k']=='V' and i['c']==c}
     for _g in _GD0:
@@ -515,12 +520,12 @@ hub('self-growth.html','التطوير الذاتي','افهم نفسك وطوّ
 hub('life-success.html','النجاح في الحياة','المال والاستثمار وبناء حياة أكثر أماناً واستقراراً.',['money','stocks'])
 # ---- categories page (image cards, most videos first)
 def pcard(c):
-    n,s=CATINFO[c]; v=cat_count(c)
+    n,s=CATINFO[c]; v=cnt[c]['V']
     return (f'<a class="pcard" href="cat-{c}.html" style="--c:{COL[c]}"><img src="assets/cat-{c}.jpg" alt="{n}" loading="lazy" width="433" height="272">'
       f'<span class="pb"><span class="pn">{vcount(v)}</span><span class="go">←</span></span></a>')
 _p=head('الأقسام | مهارات النجاح','اختر القسم اللي يناسبك وابدأ التعلم','categories.html')
 _p+=f'''<main class="wrap"><div class="phead"><h1>الأقسام</h1><p>اختر القسم اللي يناسبك وابدأ التعلم</p></div>
-<div class="pgrid">{''.join(pcard(c) for c in sorted(ORDER,key=lambda c:-cat_count(c)))}</div></main>'''+foot()
+<div class="pgrid">{''.join(pcard(c) for c in sorted(ORDER,key=lambda c:-cnt[c]['V']))}</div></main>'''+foot()
 w('categories.html',_p)
 # ---- start here page
 PATHS=[
