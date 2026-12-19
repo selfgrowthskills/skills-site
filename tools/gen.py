@@ -487,12 +487,17 @@ def withrelcss(h):
                      '<link rel="stylesheet" href="assets/style.css">'+RELCSS,1)
 # ---- بلوك صفحة الفيديو: سطر «الفيديو ده جوه دليل …» + كارتين «شوف كمان»
 VGUIDE={}
-for _gs,_gv in _GV0.get('guides',{}).items():
-    _rm={v['id'] for v in SCHED if v.get('activity')==_gs}
-    _gids=[r[0] for r in (_gv.get('v') or []) if r[0] not in _rm]
-    _gids+=[v['id'] for v in sched_for_guide(_gs) if v['id'] not in _gids]
-    for _ix,_vid in enumerate(_gids):
-        VGUIDE.setdefault(_vid,(_gs,_gv.get('name') or _gs,_gids,_ix))
+for _vgrp in _GD0:
+    for _vx in _vgrp['guides']:
+        if _vx.get('hidden'): continue
+        _gs=_vx['slug']
+        _gv=(_GV0.get('guides',{}).get(_gs) or {})
+        _rm={v['id'] for v in SCHED if v.get('activity')==_gs}
+        _gids=[r[0] for r in (_gv.get('v') or []) if r[0] not in _rm]
+        _gids+=[v['id'] for v in sched_for_guide(_gs) if v['id'] not in _gids]
+        _name=_gv.get('name') or _vx.get('name') or _gs
+        for _ix,_vid in enumerate(_gids):
+            VGUIDE.setdefault(_vid,(_gs,_name,_gids,_ix))
 def vguideblock(i):
     e=VGUIDE.get(i['id'])
     if not e: return ''
