@@ -360,7 +360,7 @@ h=head('مهارات النجاح | طور مهاراتك وحقق أهدافك'
 h+=f'''<main>
 <section class="hero"><div class="wrap herow">
 <div class="htxt"><div class="hcard"><span class="hcap"><img src="assets/logo.png" alt="مهارات النجاح" width="96" height="96"></span>
-<div class="tblock"><div class="t1">مهارات النجاح</div><i class="swoosh"></i><div class="t2">تعلم <b>•</b> تطور <b>•</b> استثمر</div><div class="t3">معرفة تصنع الفرق... ومهارات تصنع النجاح</div></div>
+<div class="tblock"><h1 class="t1">مهارات النجاح</h1><i class="swoosh"></i><div class="t2">تعلم <b>•</b> تطور <b>•</b> استثمر</div><div class="t3">معرفة تصنع الفرق... ومهارات تصنع النجاح</div></div>
 <p class="hsub">منصة عربية متكاملة للتعلم وتطوير الذات واكتساب المهارات وبناء مستقبل أفضل.</p>
 <div class="hpills"><a class="hp g" href="self-growth.html">التطوير الذاتي</a><a class="hp b" href="skills.html">المهارات</a><a class="hp p" href="cat-money.html">المال والاستثمار</a></div></div></div>
 <div class="himg"><img src="assets/hero.jpg" alt="مهارات النجاح: نجاح وتوازن في الحياة" width="635" height="475"></div>
@@ -1625,7 +1625,13 @@ json.dump(dict(cnt=cnt,latest=[i['id'] for i in latestV+latestS],items=len(items
 # ---- sitemap.xml: كل الصفحات المتولدة (تتجدد مع كل بناء)
 import glob as _glob
 _today=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
-_pages=[p for p in sorted(_glob.glob('*.html'))+sorted(_glob.glob('m/*.html'))+sorted(_glob.glob('v/*.html')) if p!='404.html' and p not in ('map-guide-gyms.html','map-guide-sports-clubs.html')]
+def _empty_guide(p):
+    """صفحة دليل من غير أي فيديو ولا بنود ولا أسئلة = فاضية: مش بتتحط في السايتماب (الصفحة نفسها بتفضل موجودة)"""
+    if not (p.startswith('map-guide-') and p.endswith('.html')): return False
+    try: _t=open(p,encoding='utf8').read()
+    except Exception: return False
+    return ('i.ytimg.com' not in _t) and ('class="gitem"' not in _t) and ('class="gfaq"' not in _t)
+_pages=[p for p in sorted(_glob.glob('*.html'))+sorted(_glob.glob('m/*.html'))+sorted(_glob.glob('v/*.html')) if p!='404.html' and p not in ('map-guide-gyms.html','map-guide-sports-clubs.html') and not _empty_guide(p)]
 _locs=[SITE if p=='index.html' else SITE+p for p in _pages]
 # صفحة الفلتر بتتنسخ من tools/filter.html في الوركفلو، مش بتتولد هنا
 _locs.append(SITE+'filter.html')
