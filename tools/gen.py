@@ -35,6 +35,7 @@ SCHED=json.load(open(_svpath,encoding='utf8')).get('videos',[]) if _svpath else 
 _gcp=next((x for x in ('tools/guide_content.json','guide_content.json','../tools/guide_content.json') if os.path.exists(x)),None)
 GC=json.load(open(_gcp,encoding='utf8')) if _gcp else {}
 GUIDECSS=('<style>'
+ '.vgrid.gvstart{align-items:start}'
  '.vfoot .dlink.gvtog{background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--blue);padding:2px 2px;cursor:pointer}'
  '.gsoon{text-align:center;margin:0 0 18px}.gsoon .gvline{margin:0 0 10px}'
  '.gcintro{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px;margin:14px 0}'
@@ -1402,10 +1403,10 @@ for _g in GUIDES:
                     if not _gc: continue
                     if not _gnt:
                         _grid+='<div class="mapsec"><span class="bar"></span><h2>'+E(_gn)+'</h2></div>'
-                    _gcls='vgrid' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_gc)==1 else (' gvodd' if len(_gc)%2 else ''))
+                    _gcls='vgrid gvstart' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_gc)==1 else (' gvodd' if len(_gc)%2 else ''))
                     _grid+='<div class="'+_gcls+'">'+''.join(_gc)+'</div>'
             else:
-                _gcls='vgrid' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))
+                _gcls='vgrid gvstart' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))
                 _grid=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                        '<div class="'+_gcls+'">'+''.join(_cards)+'</div>')
             _cardhtml=(glcount(len(_cards))+_grid+
