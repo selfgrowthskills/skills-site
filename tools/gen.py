@@ -455,6 +455,8 @@ for c in ORDER:
         p=p.replace('</head>','<meta name="robots" content="noindex,follow"></head>',1)
     w(f'cat-{c}.html',p)
 RELCSS=('<style>'
+ '.vdesc a{color:#0b57d0;text-decoration:underline;text-underline-offset:2px}'
+ '.vdesc a:hover,.vdesc a:focus-visible{color:#12336f}'
  '.gcard{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dbe6f7;border-inline-start:5px solid #f5b014;border-radius:14px;padding:14px 16px;margin:24px 0 4px;text-decoration:none;color:inherit;box-shadow:0 6px 18px #0d22570f;transition:border-color .15s,box-shadow .15s}'
  '.gcard:hover,.gcard:focus-visible{border-color:#f5b014;box-shadow:0 8px 22px #0d22571f}'
  '.gcardtxt{display:block;min-width:0}'
