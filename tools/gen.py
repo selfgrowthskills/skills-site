@@ -370,9 +370,9 @@ def vcount(n):
     if 3<=n<=10: return f'{n} فيديوهات'
     return f'{n} فيديو'
 SOON_LINE='انتظرونا: مجموعة فيديوهات متخصصة هتنزل هنا قريبًا'
-def glcount(n):
+def glcount(n,count_only=False):
     """سطر عدد فيديوهات الدليل: الأدلة اللي فيها فيديو أو اتنين بتستبدل العدد بسطر انتظار + زرار اشتراك."""
-    if n in (1,2):
+    if n in (1,2) and not count_only:
         return ('<div class="gsoon"><p class="gvline">'+SOON_LINE+'</p>'
                 '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div>')
     return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
@@ -1496,7 +1496,7 @@ for _g in GUIDES:
                 _gcls='vgrid gvstart' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))
                 _grid=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                        '<div class="'+_gcls+'">'+''.join(_cards)+'</div>')
-            _cardhtml=(glcount(len(_cards))+_grid+
+            _cardhtml=(glcount(len(_cards),bool(_lay.get('count_line')))+_grid+
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
                  'var id=this.getAttribute("data-panel");var p=document.getElementById(id);if(!p)return;'
@@ -1527,7 +1527,7 @@ for _g in GUIDES:
                 _shtml=('<div class="mapsec"><span class="bar"></span><h2>شورتس الدليل</h2></div>'
                         '<p class="gvline">'+str(len(_sall))+' شورت في الدليل ده</p>'+_shtml.split('</h2></div>',1)[1])
                 _cardhtml+=_shtml
-            _gm=(_cardhtml if _cards else (glcount(len(_vl))+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
+            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')))+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         _pub=[z for z in _vl if z[3]]
         _isempty=(not _pub) and (not _gi) and (not _gm)
@@ -1559,7 +1559,7 @@ for _g in GUIDES:
         elif _lay.get('videos_first') and _gm:
             _body=_hero+_gm+_gf+_rest
         elif _vl:
-            _body=(glcount(len(_vl))+
+            _body=(glcount(len(_vl),bool(_lay.get('count_line')))+
                    f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')
         else:
             _body=(_gcard(_x)+

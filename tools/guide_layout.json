@@ -92,5 +92,10 @@
   "cards": true,
   "videos_first": true,
   "vcard": true
+ },
+ "gold-jewelry": {
+  "cards": true,
+  "videos_first": true,
+  "count_line": true
  }
 }
