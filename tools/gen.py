@@ -1398,6 +1398,19 @@ for _g in GUIDES:
                  'this.textContent=vis?"شوف باقي البنود":"اقفل الباقي";});}'
 
                  '})();</script>')
+            _sgroups=_gv.get('short_groups') or []
+            if _sgroups:
+                _sall=[]; _shtml=('<div class="mapsec"><span class="bar"></span><h2>شورتس الدليل</h2></div>')
+                for _sgrp in _sgroups:
+                    _sids=[_r[0] for _r in _sgrp['v'] if _r[0] in byid]
+                    _sall+= [x for x in _sids if x not in _sall]
+                    if not _sids: continue
+                    _shtml+=('<div class="mapsec"><span class="bar"></span><h2>'+E(_sgrp['name'])+'</h2></div>'
+                             '<div class="vgrid shorts">'+''.join(vcard(byid[_i],False,False) for _i in _sids)+'</div>')
+                _shtml=_shtml.replace('</h2></div>','</h2></div>',1)
+                _shtml=('<div class="mapsec"><span class="bar"></span><h2>شورتس الدليل</h2></div>'
+                        '<p class="gvline">'+str(len(_sall))+' شورت في الدليل ده</p>'+_shtml.split('</h2></div>',1)[1])
+                _cardhtml+=_shtml
             _gm=(_cardhtml if _cards else (glcount(len(_vl))+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         _pub=[z for z in _vl if z[3]]
