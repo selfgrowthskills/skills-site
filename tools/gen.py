@@ -35,6 +35,7 @@ SCHED=json.load(open(_svpath,encoding='utf8')).get('videos',[]) if _svpath else 
 _gcp=next((x for x in ('tools/guide_content.json','guide_content.json','../tools/guide_content.json') if os.path.exists(x)),None)
 GC=json.load(open(_gcp,encoding='utf8')) if _gcp else {}
 GUIDECSS=('<style>'
+ '.gsoon{text-align:center;margin:0 0 18px}.gsoon .gvline{margin:0 0 10px}'
  '.gcintro{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px;margin:14px 0}'
  '.gcintro p{margin:0 0 8px;line-height:1.9;color:#33405c}.gcintro p:last-child{margin:0}'
  '.gitems{display:grid;gap:12px;margin:12px 0}'
@@ -337,6 +338,13 @@ def vcount(n):
     if n==2: return 'فيديوهين'
     if 3<=n<=10: return f'{n} فيديوهات'
     return f'{n} فيديو'
+SOON_LINE='انتظرونا: مجموعة فيديوهات متخصصة هتنزل هنا قريبًا'
+def glcount(n):
+    """سطر عدد فيديوهات الدليل: الأدلة اللي فيها فيديو أو اتنين بتستبدل العدد بسطر انتظار + زرار اشتراك."""
+    if n in (1,2):
+        return ('<div class="gsoon"><p class="gvline">'+SOON_LINE+'</p>'
+                '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div>')
+    return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
 def w(name,s): open(name,'w',encoding='utf8').write(fixw(s))
 TV=sum(1 for i in items if i['k']=='V')
 TS=sum(1 for i in items if i['k']=='S')
@@ -1327,7 +1335,7 @@ for _g in GUIDES:
                   '<div class="gphead"><span class="gptitle">بنود عملية</span>'
                   '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'
                   +_pane+'</div></div>')
-            _cardhtml=('<p class="gvline">'+vcount(len(_cards))+' في الدليل ده</p>'
+            _cardhtml=(glcount(len(_cards))+
                  '<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                  '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>'
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
@@ -1347,7 +1355,7 @@ for _g in GUIDES:
                  'this.textContent=vis?"شوف باقي البنود":"اقفل الباقي";});}'
 
                  '})();</script>')
-            _gm=(_cardhtml if _cards else ('<p class="gvline">'+vcount(len(_vl))+' في الدليل ده</p><div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
+            _gm=(_cardhtml if _cards else (glcount(len(_vl))+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         _pub=[z for z in _vl if z[3]]
         _isempty=(not _pub) and (not _gi) and (not _gm)
@@ -1379,7 +1387,7 @@ for _g in GUIDES:
         elif _lay.get('videos_first') and _gm:
             _body=_hero+_gm+_gf+_rest
         elif _vl:
-            _body=(f'<p class="gvline">{vcount(len(_vl))} في الدليل ده</p>'
+            _body=(glcount(len(_vl))+
                    f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')
         else:
             _body=(_gcard(_x)+
