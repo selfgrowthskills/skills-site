@@ -67,5 +67,9 @@
  "watches": {
   "cards": true,
   "videos_first": true
+ },
+ "business-success": {
+  "cards": true,
+  "videos_first": true
  }
 }

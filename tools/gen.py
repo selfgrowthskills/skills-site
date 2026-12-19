@@ -1260,8 +1260,15 @@ for _g in GUIDES:
         _vl=[]
         for _s in _sch:
             _vl.append((_s['id'], _s.get('title') or (mv(_s['id']) or {}).get('t') or '', _s['at'], sched_state(_s)=='live'))
-        for _r in _gv.get('v',[]):
-            _vl.append((_r[0],_r[1],None,True))
+        _gorder=[]
+        if _gv.get('groups'):
+            for _grp in _gv['groups']:
+                _gorder.append((_grp['name'],_grp.get('note') or '',[_r[0] for _r in _grp['v']]))
+                for _r in _grp['v']:
+                    _vl.append((_r[0],_r[1],None,True))
+        else:
+            for _r in _gv.get('v',[]):
+                _vl.append((_r[0],_r[1],None,True))
         for _r in _lay.get('add',[]):
             _vl.append((_r[0],_r[1] or (mv(_r[0]) or {}).get('t') or '',_r[2] if len(_r)>2 else None,True))
         if _x.get('cat'):
@@ -1297,13 +1304,23 @@ for _g in GUIDES:
             _gd=GI.get(_x['slug']) or {}
             _itm={it['id']:it for it in _gd.get('items',[])}
             _vmap=_gd.get('videos') or {}
+            if _gv.get('reuse_items'):
+                _itm={}; _vmap={}
+                for _gs,_gdv in GI.items():
+                    if _gs.startswith('_'): continue
+                    for _it in _gdv.get('items',[]): _itm.setdefault(_it['id'],_it)
+                    for _vid,_iids in (_gdv.get('videos') or {}).items():
+                        _cur=_vmap.setdefault(_vid,[])
+                        for _iid in _iids:
+                            if _iid not in _cur: _cur.append(_iid)
+            _durs=_gv.get('dur') or {}
             _rev={}
             for _vid,_ids in _vmap.items():
                 for _iid in _ids: _rev.setdefault(_iid,[]).append(_vid)
-            _cards=[]
+            _cards=[]; _cardmap={}
             for _z in [z for z in _vl if z[3]]:
                 _md=mv(_z[0]) or {}
-                _dd=dur(_md.get('d'))
+                _dd=dur(_md.get('d') or _durs.get(_z[0]))
                 _pane=''; _more=''; _cap=_lay.get('items_cap') or 0
                 for _n,_iid in enumerate(_vmap.get(_z[0],[]),1):
                     _it=_itm.get(_iid)
@@ -1326,7 +1343,7 @@ for _g in GUIDES:
                            ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
                        +'<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
                        +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],'https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg','مشاركة',cls='gvbtn',aria='مشاركة الفيديو',site=SITE))
-                _cards.append('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
+                _ch=('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
                   '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
                   '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
                   '<span class="mbody"><span class="mt">'+E(_z[1])+'</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
@@ -1335,9 +1352,22 @@ for _g in GUIDES:
                   '<div class="gphead"><span class="gptitle">بنود عملية</span>'
                   '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'
                   +_pane+'</div></div>')
-            _cardhtml=(glcount(len(_cards))+
-                 '<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
-                 '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>'
+                _cards.append(_ch); _cardmap[_z[0]]=_ch
+            if _gorder:
+                _grid=''
+                for _gn,_gnt,_gids in _gorder:
+                    _gc=[_cardmap[_i] for _i in _gids if _i in _cardmap]
+                    if _gnt:
+                        _grid+=('<div class="mapsec"><span class="bar"></span><h2>'+E(_gn)+'</h2></div>'
+                                '<p class="gnote">'+E(_gnt)+'</p>')
+                    if not _gc: continue
+                    if not _gnt:
+                        _grid+='<div class="mapsec"><span class="bar"></span><h2>'+E(_gn)+'</h2></div>'
+                    _grid+='<div class="gvgrid'+(' gvone' if len(_gc)==1 else (' gvodd' if len(_gc)%2 else ''))+'">'+''.join(_gc)+'</div>'
+            else:
+                _grid=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
+                       '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>')
+            _cardhtml=(glcount(len(_cards))+_grid+
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
                  'var id=this.getAttribute("data-panel");var p=document.getElementById(id);if(!p)return;'
