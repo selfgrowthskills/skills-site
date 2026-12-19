@@ -1332,7 +1332,21 @@ for _g in GUIDES:
                  '})();</script>')
             _gm=(_cardhtml if _cards else ('<p class="gvline">'+vcount(len(_vl))+' في الدليل ده</p><div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
-        if _gi:
+        _pub=[z for z in _vl if z[3]]
+        _isempty=(not _pub) and (not _gi) and (not _gm)
+        if _isempty:
+            _act=_x['name']
+            for _pre in ('دليل إدارة ','دليل '):
+                if _act.startswith(_pre):
+                    _act=_act[len(_pre):]; break
+            _sect=('map-%s.html'%_x['activity']) if _x.get('activity') else 'map.html#acts'
+            _body=('<div class="gempty"><p class="gvline">الدليل ده لسه بيتجهّز — قريبًا هتلاقي هنا فيديوهات '+E(_act)+'</p>'
+                   '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a>'
+                   '<p class="glinks"><a href="map.html">← خريطة مشروعك</a><a href="'+_sect+'">'+E(_g['name'])+'</a></p></div>')
+            _cch=''.join(mcard(z[0],z[1]) for z in _vl)
+            if _cch:
+                _body+='<div class="mgrid">'+_cch+'</div>'
+        elif _gi:
             _body=_gi+_hero+_gm+_gf+_rest
         elif _lay.get('videos_first') and _gm:
             _body=_hero+_gm+_gf+_rest
@@ -1351,6 +1365,13 @@ for _g in GUIDES:
              +_body
              +f'<a class="nextp" href="map.html"><b>← رجوع لخريطة مشروعك</b></a></main>'+foot())
         _pg=withgcss(_h) if (_gi or _gm) else _h
+        if _isempty:
+            _pg=_pg.replace('</head>','<meta name="robots" content="noindex,follow">'
+                '<style>.gempty{background:#fff;border:1px solid #e3ebfa;border-radius:16px;padding:22px 18px;text-align:center;box-shadow:0 8px 24px #0d22570d;margin:6px 0 18px}'
+                '.gempty .gvline{font-size:16px;margin:0 0 16px;line-height:1.6}'
+                '.gempty .glinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0;font-size:14px;color:#42526e}'
+                '.gempty .glinks a{display:inline-block;margin:4px 3px 0;padding:6px 13px;border:1px solid #cfdcf3;border-radius:999px;background:#f6f9ff;color:#1b56b3;text-decoration:none;font-weight:700}'
+                '</style></head>',1)
         if _lay.get('cards'):
             _pg=_pg.replace('</head>','<style>.gmorecards{display:grid;gap:12px;margin:14px 0}'
                              '.gmorecards .mcard{max-width:560px}</style></head>',1)
@@ -1630,6 +1651,7 @@ def _empty_guide(p):
     if not (p.startswith('map-guide-') and p.endswith('.html')): return False
     try: _t=open(p,encoding='utf8').read()
     except Exception: return False
+    if 'name="robots" content="noindex' in _t: return True
     return ('i.ytimg.com' not in _t) and ('class="gitem"' not in _t) and ('class="gfaq"' not in _t)
 _pages=[p for p in sorted(_glob.glob('*.html'))+sorted(_glob.glob('m/*.html'))+sorted(_glob.glob('v/*.html')) if p!='404.html' and p not in ('map-guide-gyms.html','map-guide-sports-clubs.html') and not _empty_guide(p)]
 _locs=[SITE if p=='index.html' else SITE+p for p in _pages]
