@@ -1154,7 +1154,10 @@ mp+=''.join(f'<p>{p}</p>' for p in MAPINTRO)
 _vtot=sum(1 for i in items if i['k']=='V')
 mp+=f'<p class="topfilter"><a class="btn ghost" href="filter.html">كل الفيديوهات ({_arn(_vtot)}) — فلتر</a></p>'
 _gp=[]
+# مجموعات بتتشال من أكورديون «الأنشطة» في map.html بس — صفحة الدليل نفسها بتتبني زي ما هي
+_ACTS_HIDE={'selfdev'}
 for _g in GUIDES:
+    if _g.get('slug') in _ACTS_HIDE: continue
     _links=''.join(f'<li><a href="map-guide-{x["slug"]}.html">{E(x["name"])}</a></li>' for x in _g['guides'] if not x.get('hidden'))
     _gp.append('<details class="agrp"><summary><span class="agrpt">'+E(_g["name"])+'</span>'
                '<svg class="chev" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'
