@@ -535,6 +535,18 @@ def vrel(i):
 # ---- video detail pages
 import re as _re
 os.makedirs('v',exist_ok=True)
+_URLRE=_re.compile(r'https?://[^\s<>"]+')
+def linkify(h):
+    """يحوّل أي لينك http(s) جوه نص متعمول HTML لوصلة قابلة للضغط."""
+    def rep(m):
+        u=m.group(0); trail=''
+        while u and u[-1] in '.,،؛':
+            trail=u[-1]+trail; u=u[:-1]
+        if u.endswith(')') and u.count('(')==0:
+            trail=')'+trail; u=u[:-1]
+        if not u: return m.group(0)
+        return f'<a href="{u}" target="_blank" rel="noopener noreferrer">{u}</a>'+trail
+    return _URLRE.sub(rep,h)
 def fmt(d):
     out=[]
     for line in d.split('\n'):
@@ -543,8 +555,8 @@ def fmt(d):
         if line.startswith('#'):
             out.append('<p class="tags">'+' '.join(f'<span>{E(t)}</span>' for t in line.split())+'</p>')
         elif line.startswith('-') or line.startswith('•'):
-            out.append('<p class="bl">'+E(line.lstrip('-• ').strip())+'</p>')
-        else: out.append('<p>'+E(line)+'</p>')
+            out.append('<p class="bl">'+linkify(E(line.lstrip('-• ').strip()))+'</p>')
+        else: out.append('<p>'+linkify(E(line))+'</p>')
     return ''.join(out)
 for i in items:
     if i['k']!='V' or i['id'] not in DESC: continue
@@ -1231,19 +1243,36 @@ def _ep_ok(s):
     if any(s.startswith(p) for p in _EP_PROMO): return False
     if re.search(r'\d{1,2}:\d{2}',s): return False
     return True
+_REF_HEAD=re.compile(r'(مراجع|المراجع|المصادر|مصادر|للقراءة|اقرا|اقرأ)')
+_REF_START=re.compile(r'^(تقرير|دراسة|مراجعة|ورقة|بحث|كتاب|مقال|مصدر|المرجع)')
+def _ep_refs(body):
+    """أول سطر عنوان مراجع + أسطر البنود اللي هي مراجع مش خطوات عملية."""
+    ref_at=len(body)
+    for j,l in enumerate(body):
+        if l[:1] not in '-•' and len(l)<80 and _REF_HEAD.search(l):
+            ref_at=j; break
+    refs=set()
+    for j,l in enumerate(body):
+        if l[:1] not in '-•': continue
+        txt=l.lstrip('-• ').strip()
+        nxt=body[j+1] if j+1<len(body) else ''
+        if j>ref_at or re.match(r'^https?://',txt) or re.match(r'^https?://',nxt) or _REF_START.match(txt):
+            refs.add(j)
+    return ref_at,refs
 def ep_content(vid):
     d=DESC.get(vid)
     if not d: return None
     body=[fixw(l.strip()) for l in d.split('\n') if l.strip() and not l.strip().startswith('#')]
-    bullets=[l.lstrip('-• ').strip() for l in body if l[:1] in '-•']
+    _ref_at,_refs=_ep_refs(body)
+    bullets=[l.lstrip('-• ').strip() for j,l in enumerate(body) if l[:1] in '-•' and j not in _refs]
     bullets=[b for b in bullets if _ep_ok(b)]
     SKIP=('مناسب ل','مفيد ل','الكلام موجه','الفيديو موجه','ومفيد','وكمان لو','ومفيد كمان')
     plain=[l for l in body if l[:1] not in '-•' and not l.rstrip().endswith(':') and not l.startswith(SKIP) and _ep_ok(l)]
     steps=[l for l in body if re.match(r'^\d+[\.\)]',l) and _ep_ok(l)]
     if len(bullets)>=2:
         key=bullets[:3]
-    elif vid in _AUTO:
-        key=[]   # وصف يوتيوب الخام: مفيش بنود حقيقية، فالقسم بيتشال
+    elif _ref_at<len(body) or vid in _AUTO:
+        key=[]   # قسم مراجع أو وصف يوتيوب خام: مفيش بنود عملية، فالقسم بيتشال
     else:
         key=plain[2:5][:3]
     return {'sum':(plain[:1] if vid in _AUTO else plain[:2]),'key':key,'steps':steps}
