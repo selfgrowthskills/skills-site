@@ -35,6 +35,7 @@ SCHED=json.load(open(_svpath,encoding='utf8')).get('videos',[]) if _svpath else 
 _gcp=next((x for x in ('tools/guide_content.json','guide_content.json','../tools/guide_content.json') if os.path.exists(x)),None)
 GC=json.load(open(_gcp,encoding='utf8')) if _gcp else {}
 GUIDECSS=('<style>'
+ '.vfoot .dlink.gvtog{background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--blue);padding:2px 2px;cursor:pointer}'
  '.gsoon{text-align:center;margin:0 0 18px}.gsoon .gvline{margin:0 0 10px}'
  '.gcintro{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px;margin:14px 0}'
  '.gcintro p{margin:0 0 8px;line-height:1.9;color:#33405c}.gcintro p:last-child{margin:0}'
@@ -150,6 +151,17 @@ def _jpath(n):
     return next((x for x in ('tools/'+n,n,'../tools/'+n) if os.path.exists(x)),None)
 _GV0=json.load(open(_jpath('guide_videos.json'),encoding='utf8')) if _jpath('guide_videos.json') else {'guides':{}}
 _GD0=json.load(open(_jpath('guides.json'),encoding='utf8'))['groups'] if _jpath('guides.json') else []
+_GCV={}; _GCS={}
+for _gg0 in _GD0:
+    for _gx0 in _gg0['guides']:
+        _c0=_gx0.get('cat')
+        if not _c0: continue
+        _e0=(_GV0.get('guides',{}).get(_gx0['slug']) or {})
+        for _r0 in (_e0.get('v') or []):
+            _GCV.setdefault(_c0,[]).append(_r0[0])
+        for _sg0 in (_e0.get('short_groups') or []):
+            for _r0 in _sg0['v']:
+                _GCS.setdefault(_c0,[]).append(_r0[0])
 def cat_count(c):
     ids={i['id'] for i in items if i['k']=='V' and i['c']==c}
     for _g in _GD0:
@@ -415,14 +427,17 @@ w('index.html',h)
 # ---- cat pages
 def tabs(c):
     vs=[i for i in items if i['c']==c and i['k']=='V']; ss=[i for i in items if i['c']==c and i['k']=='S']
-    vs=[byid[_x] for _x in PIN.get(c,[]) if _x in byid and _x not in [i['id'] for i in vs]]+vs
+    _gv_extra=[byid[_x] for _x in _GCV.get(c,[]) if _x in byid and _x not in [i['id'] for i in vs]]
+    _gs_extra=[byid[_x] for _x in _GCS.get(c,[]) if _x in byid and _x not in [i['id'] for i in ss]]
+    vs=[byid[_x] for _x in PIN.get(c,[]) if _x in byid and _x not in [i['id'] for i in vs]]+_gv_extra+vs
+    ss=_gs_extra+ss
     def grid(lst,idn,cls,extra=''):
         return f'<div class="vgrid {cls}" id="{idn}">'+''.join(vcard(i,False,n>=24) for n,i in enumerate(lst))+extra+'</div>'+(f'<div class="more"><button class="btn ghost" data-more="{idn}">عرض المزيد</button></div>' if len(lst)>24 else '')
     return vs,ss,grid
 for c in ORDER:
     n,_=CATINFO[c]; vs,ss,grid=tabs(c)
     _sch=sched_for_cat(c)
-    _nv=cnt[c]['V']
+    _nv=len(vs)
     _nvline=vcount(_nv)+((f' · {vcount(len(_sch))} قريب') if _sch else '')
     p=head(f'{n} | مهارات النجاح',f'مقاطع {n} من قناة مهارات النجاح على يوتيوب.','',path=f'cat-{c}.html')
     p+=f'''<main class="wrap catpage" style="--c:{COL[c]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <span>{n}</span></nav>
@@ -1365,6 +1380,17 @@ for _g in GUIDES:
                   '<div class="gphead"><span class="gptitle">بنود عملية</span>'
                   '<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'
                   +_pane+'</div></div>')
+                if _lay.get('vcard'):
+                    _it0=byid.get(_z[0]) or dict(id=_z[0],t=_z[1],k='V',c='projects',d=_durs.get(_z[0]))
+                    _ch=('<div class="vw">'+vcard0(_it0)
+                         +'<div class="vfoot">'
+                         +(('<button type="button" class="dlink gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false" aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
+                         +'<a class="dlink" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
+                         +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],'https://i.ytimg.com/vi/'+_z[0]+'/mqdefault.jpg','مشاركة',aria='مشاركة الفيديو',site=SITE)
+                         +'</div>'
+                         +'<div class="gpanel" id="gp-'+_z[0]+'" hidden><div class="gphead"><span class="gptitle">بنود عملية</span>'
+                         +'<button type="button" class="gpx" data-panel="gp-'+_z[0]+'" data-close="1" aria-label="إغلاق البنود">×</button></div>'+_pane+'</div>'
+                         +'</div>')
                 _cards.append(_ch); _cardmap[_z[0]]=_ch
             if _gorder:
                 _grid=''
@@ -1376,10 +1402,12 @@ for _g in GUIDES:
                     if not _gc: continue
                     if not _gnt:
                         _grid+='<div class="mapsec"><span class="bar"></span><h2>'+E(_gn)+'</h2></div>'
-                    _grid+='<div class="gvgrid'+(' gvone' if len(_gc)==1 else (' gvodd' if len(_gc)%2 else ''))+'">'+''.join(_gc)+'</div>'
+                    _gcls='vgrid' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_gc)==1 else (' gvodd' if len(_gc)%2 else ''))
+                    _grid+='<div class="'+_gcls+'">'+''.join(_gc)+'</div>'
             else:
+                _gcls='vgrid' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))
                 _grid=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
-                       '<div class="gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))+'">'+''.join(_cards)+'</div>')
+                       '<div class="'+_gcls+'">'+''.join(_cards)+'</div>')
             _cardhtml=(glcount(len(_cards))+_grid+
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'

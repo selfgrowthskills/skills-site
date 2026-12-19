@@ -70,6 +70,7 @@
  },
  "business-success": {
   "cards": true,
-  "videos_first": true
+  "videos_first": true,
+  "vcard": true
  }
 }
