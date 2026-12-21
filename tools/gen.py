@@ -370,13 +370,20 @@ def vcount(n):
     if 3<=n<=10: return f'{n} فيديوهات'
     return f'{n} فيديو'
 SOON_LINE='انتظرونا: مجموعة فيديوهات متخصصة هتنزل هنا قريبًا'
-def glcount(n,count_only=False):
-    """سطر عدد فيديوهات الدليل: الأدلة اللي فيها فيديو أو اتنين بتستبدل العدد بسطر انتظار + زرار اشتراك."""
+SOON_LINE_BOTTOM = {
+    'antiques', 'bookstores', 'ecommerce', 'gifts', 'medical-labs',
+    'mobiles', 'personal-care', 'pet-supplies', 'sports-gyms',
+    'travel-agencies', 'watches',
+}
+def glcount(n,count_only=False,move_line=False):
+    """Count line for guide videos; selected guides keep the subscribe button up top and move the same note below videos."""
     if n in (1,2) and not count_only:
-        return ('<div class="gsoon"><p class="gvline">'+SOON_LINE+'</p>'
-                '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div>')
+        line='' if move_line else '<p class="gvline">'+SOON_LINE+'</p>'
+        return ('<div class="gsoon">'+line
+                +'<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div>')
     return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
 def w(name,s): open(name,'w',encoding='utf8').write(fixw(s))
+
 TV=sum(1 for i in items if i['k']=='V')
 TS=sum(1 for i in items if i['k']=='S')
 feat=[('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="26" r="16" stroke="#e11d48"/><circle cx="22" cy="26" r="9" stroke="#f97316"/><circle cx="22" cy="26" r="3" fill="#e11d48" stroke="none"/><path d="M22 26 40 8M34 8h6v6" stroke="#0d2257"/></svg>','تحقيق التوازن<br>بين العمل والحياة'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 33c0-3-5-6-5-12a12 12 0 0 1 24 0c0 6-5 9-5 12z" fill="#fde047" stroke="#f59e0b"/><path d="M18 39h12M20 44h8" stroke="#0d2257"/><path d="M24 3v3M7 9l2 2M41 9l-2 2" stroke="#f59e0b"/></svg>','أفكار ملهمة<br>للحياة الأفضل'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="28" width="8" height="14" rx="1.500" fill="#4ade80"/><rect x="20" y="20" width="8" height="22" rx="1.500" fill="#22c55e"/><rect x="34" y="10" width="8" height="32" rx="1.500" fill="#16a34a"/><path d="M6 20 20 10l8 5 14-10" stroke="#0d2257" stroke-width="3"/></svg>','تطوير المهارات<br>وبناء القدرات'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="#fbbf24" stroke="#d97706"/><path d="M14 10H7v4a7 7 0 0 0 7 7M34 10h7v4a7 7 0 0 1-7 7" stroke="#d97706"/><path d="M24 28v7M16 42h16M18 35h12v7H18z" fill="#fbbf24" stroke="#d97706"/></svg>','خطوات بسيطة<br>لتحقيق النجاح'),('<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l8-6 10 4 6-2 8 4 8 2v10l-8 2" stroke="#1d4ed8"/><path d="M4 18v12l8 2 8 8 4-2 4 4 5-3-2-4" stroke="#0d2257" fill="#bfdbfe"/><path d="M22 16l6 8a4 4 0 0 1-6 5l-6-6" stroke="#1d4ed8"/></svg>','نصائح عملية<br>لتطبيقها في حياتك')]
@@ -1499,7 +1506,7 @@ for _g in GUIDES:
                 _gcls='vgrid gvstart' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))
                 _grid=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                        '<div class="'+_gcls+'">'+''.join(_cards)+'</div>')
-            _cardhtml=(glcount(len(_cards),bool(_lay.get('count_line')))+_grid+
+            _cardhtml=(glcount(len(_cards),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM)+_grid+
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
                  'var id=this.getAttribute("data-panel");var p=document.getElementById(id);if(!p)return;'
@@ -1530,7 +1537,7 @@ for _g in GUIDES:
                 _shtml=('<div class="mapsec"><span class="bar"></span><h2>شورتس الدليل</h2></div>'
                         '<p class="gvline">'+str(len(_sall))+' شورت في الدليل ده</p>'+_shtml.split('</h2></div>',1)[1])
                 _cardhtml+=_shtml
-            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')))+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
+            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM)+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         _pub=[z for z in _vl if z[3]]
         _isempty=(not _pub) and (not _gi) and (not _gm)
@@ -1562,13 +1569,15 @@ for _g in GUIDES:
         elif _lay.get('videos_first') and _gm:
             _body=_hero+_gm+_gf+_rest
         elif _vl:
-            _body=(glcount(len(_vl),bool(_lay.get('count_line')))+
+            _body=(glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM)+
                    f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')
         else:
             _body=(_gcard(_x)+
                    '<p class="epnote">محتوى الدليل التفصيلي لسه بيتجهّز. هيتضاف هنا أول ما يكون جاهز.</p>')
         if _gdesc:
             _body='<p class="gintro">'+E(_gdesc)+'</p>'+_body
+        if _x['slug'] in SOON_LINE_BOTTOM:
+            _body+='<p class="gvline">'+SOON_LINE+'</p>'
         _h+=(f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / '
              f'<a href="map.html">خريطة مشروعك</a> / <span>{E(_g["name"])}</span> / <span>{E(_x["name"])}</span></nav>'
              f'<div class="acthead"><h1>{E(_x["name"])}</h1>'
