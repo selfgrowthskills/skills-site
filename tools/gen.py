@@ -377,6 +377,10 @@ SOON_LINE_BOTTOM = {
     'mobiles', 'personal-care', 'pet-supplies', 'sports-gyms',
     'travel-agencies', 'watches',
 }
+
+# محمد (٢١ ديسمبر ٢٠٢٦): الفيديو الترحيبي يفضل في المكتبة زي ما هو، بس مايتعرضش ككارت في كروت الدليل
+HIDE_FROM_GUIDE_CARDS={'m2Me4yQt6ws'}
+
 SUBSCRIBE_GUIDES_ALWAYS={'ecommerce','pet-supplies'}
 def glcount(n,count_only=False,move_line=False,force_sub=False):
     """Count line for guide videos; selected guides keep the subscribe button up top and move the same note below videos."""
@@ -1406,6 +1410,7 @@ for _g in GUIDES:
                     _vl.append((_i2['id'],_i2['t'],None,True))
         _seen=set()
         _vl=[z for z in _vl if not (z[0] in _seen or _seen.add(z[0]))]
+        _vl=[z for z in _vl if z[0] not in HIDE_FROM_GUIDE_CARDS]
         _wd=[z for z in _vl if z[2]]
         _wd.sort(key=lambda z:z[2],reverse=True)
         _vl=_wd+[z for z in _vl if not z[2]]
