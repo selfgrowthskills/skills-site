@@ -380,7 +380,7 @@ def glcount(n,count_only=False,move_line=False):
     if n in (1,2) and not count_only:
         line='' if move_line else '<p class="gvline">'+SOON_LINE+'</p>'
         return ('<div class="gsoon">'+line
-                +'<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div>')
+                +'<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">يسعدنا انضمامك إلى قناة مهارات النجاح</a></div>')
     return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
 def w(name,s): open(name,'w',encoding='utf8').write(fixw(s))
 
@@ -574,7 +574,7 @@ for i in items:
     p+=f'''<main class="wrap vpage" style="--c:{COL[i['c']]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="cat-{i['c']}.html">{n}</a> / <span>تفاصيل الفيديو</span></nav>
 <article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
 <div class="vinfo"><h1>{E(i['t'])}</h1><div class="vdesc">{fmt(DESC[i['id']])}</div>
-<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">اشترك في القناة</a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
+<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">يسعدنا انضمامك إلى قناة مهارات النجاح</a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
     open(f"v/{i['id']}.html",'w',encoding='utf8').write(withrelcss(fixw(p)))
 # ---- hubs
 def hub(fn,title,sub,cats):
@@ -1551,7 +1551,7 @@ for _g in GUIDES:
                         _act=_act[len(_pre):]; break
             _sect=('map-%s.html'%_x['activity']) if _x.get('activity') else 'map.html#acts'
             _body=('<div class="gempty"><p class="gvline">الدليل ده لسه بيتجهّز — قريبًا هتلاقي هنا فيديوهات '+E(_act)+'</p>'
-                   '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">اشترك في القناة</a>'
+                   '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">يسعدنا انضمامك إلى قناة مهارات النجاح</a>'
                    '<p class="glinks"><a href="map.html">← خريطة مشروعك</a><a href="'+_sect+'">'+E(_g['name'])+'</a></p></div>')
             _full=EMPTY_FULL.get(_x['slug'])
             if _full:
