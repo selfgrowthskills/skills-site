@@ -97,5 +97,10 @@
   "cards": true,
   "videos_first": true,
   "count_line": true
+ },
+ "antiques": {
+  "cards": true,
+  "videos_first": true,
+  "count_line": true
  }
 }

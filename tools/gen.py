@@ -373,7 +373,7 @@ def vcount(n):
     return f'{n} فيديو'
 SOON_LINE='انتظرونا: مجموعة فيديوهات متخصصة هتنزل هنا قريبًا'
 SOON_LINE_BOTTOM = {
-    'antiques', 'bookstores', 'ecommerce', 'gifts', 'medical-labs',
+    'bookstores', 'ecommerce', 'gifts', 'medical-labs',
     'mobiles', 'personal-care', 'pet-supplies', 'sports-gyms',
     'travel-agencies', 'watches',
 }
