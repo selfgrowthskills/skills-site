@@ -37,7 +37,9 @@ GC=json.load(open(_gcp,encoding='utf8')) if _gcp else {}
 GUIDECSS=('<style>'
  '.vgrid.gvstart{align-items:start}'
  '.vfoot .dlink.gvtog{background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--blue);padding:2px 2px;cursor:pointer}'
- '.gsoon{text-align:center;margin:0 0 18px}.gsoon .gvline{margin:0 0 10px}'
+ '.gsoon{width:calc((100% - 32px)/3);margin:0 0 18px auto;text-align:center}.gsoon .gvline{margin:0 0 10px}'
+ '@media(max-width:980px) and (min-width:621px){.gsoon{width:calc((100% - 16px)/2)}}'
+ '@media(max-width:620px){.gsoon{width:100%;margin:0 0 18px}}'
  '.gcintro{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:14px 16px;margin:14px 0}'
  '.gcintro p{margin:0 0 8px;line-height:1.9;color:#33405c}.gcintro p:last-child{margin:0}'
  '.gitems{display:grid;gap:12px;margin:12px 0}'
@@ -375,12 +377,13 @@ SOON_LINE_BOTTOM = {
     'mobiles', 'personal-care', 'pet-supplies', 'sports-gyms',
     'travel-agencies', 'watches',
 }
-def glcount(n,count_only=False,move_line=False):
+SUBSCRIBE_GUIDES_ALWAYS={'ecommerce','pet-supplies'}
+def glcount(n,count_only=False,move_line=False,force_sub=False):
     """Count line for guide videos; selected guides keep the subscribe button up top and move the same note below videos."""
-    if n in (1,2) and not count_only:
+    if (n in (1,2) and not count_only) or force_sub:
         line='' if move_line else '<p class="gvline">'+SOON_LINE+'</p>'
         return ('<div class="gsoon">'+line
-                +'<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">يسعدنا انضمامك إلى قناة مهارات النجاح</a></div>')
+                +'<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a></div>')
     return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
 def w(name,s): open(name,'w',encoding='utf8').write(fixw(s))
 
@@ -574,7 +577,7 @@ for i in items:
     p+=f'''<main class="wrap vpage" style="--c:{COL[i['c']]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="cat-{i['c']}.html">{n}</a> / <span>تفاصيل الفيديو</span></nav>
 <article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
 <div class="vinfo"><h1>{E(i['t'])}</h1><div class="vdesc">{fmt(DESC[i['id']])}</div>
-<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer">يسعدنا انضمامك إلى قناة مهارات النجاح</a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
+<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
     open(f"v/{i['id']}.html",'w',encoding='utf8').write(withrelcss(fixw(p)))
 # ---- hubs
 def hub(fn,title,sub,cats):
@@ -1506,7 +1509,7 @@ for _g in GUIDES:
                 _gcls='vgrid gvstart' if _lay.get('vcard') else 'gvgrid'+(' gvone' if len(_cards)==1 else (' gvodd' if len(_cards)%2 else ''))
                 _grid=('<div class="mapsec"><span class="bar"></span><h2>فيديوهات الدليل</h2></div>'
                        '<div class="'+_gcls+'">'+''.join(_cards)+'</div>')
-            _cardhtml=(glcount(len(_cards),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM)+_grid+
+            _cardhtml=(glcount(len(_cards),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM,_x['slug'] in SUBSCRIBE_GUIDES_ALWAYS)+_grid+
                  '<script>(function(){var b=document.querySelectorAll("[data-panel]");'
                  'for(var i=0;i<b.length;i++){b[i].addEventListener("click",function(){'
                  'var id=this.getAttribute("data-panel");var p=document.getElementById(id);if(!p)return;'
@@ -1537,7 +1540,7 @@ for _g in GUIDES:
                 _shtml=('<div class="mapsec"><span class="bar"></span><h2>شورتس الدليل</h2></div>'
                         '<p class="gvline">'+str(len(_sall))+' شورت في الدليل ده</p>'+_shtml.split('</h2></div>',1)[1])
                 _cardhtml+=_shtml
-            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM)+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
+            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM,_x['slug'] in SUBSCRIBE_GUIDES_ALWAYS)+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         _pub=[z for z in _vl if z[3]]
         _isempty=(not _pub) and (not _gi) and (not _gm)
@@ -1551,7 +1554,7 @@ for _g in GUIDES:
                         _act=_act[len(_pre):]; break
             _sect=('map-%s.html'%_x['activity']) if _x.get('activity') else 'map.html#acts'
             _body=('<div class="gempty"><p class="gvline">الدليل ده لسه بيتجهّز — قريبًا هتلاقي هنا فيديوهات '+E(_act)+'</p>'
-                   '<a class="btn" href="'+CH+'" target="_blank" rel="noopener noreferrer">يسعدنا انضمامك إلى قناة مهارات النجاح</a>'
+                   '<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a>'
                    '<p class="glinks"><a href="map.html">← خريطة مشروعك</a><a href="'+_sect+'">'+E(_g['name'])+'</a></p></div>')
             _full=EMPTY_FULL.get(_x['slug'])
             if _full:
@@ -1569,7 +1572,7 @@ for _g in GUIDES:
         elif _lay.get('videos_first') and _gm:
             _body=_hero+_gm+_gf+_rest
         elif _vl:
-            _body=(glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM)+
+            _body=(glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM,_x['slug'] in SUBSCRIBE_GUIDES_ALWAYS)+
                    f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')
         else:
             _body=(_gcard(_x)+
@@ -1578,13 +1581,21 @@ for _g in GUIDES:
             _body='<p class="gintro">'+E(_gdesc)+'</p>'+_body
         if _x['slug'] in SOON_LINE_BOTTOM:
             _body+='<p class="gvline">'+SOON_LINE+'</p>'
+        if _x['slug'] in SUBSCRIBE_GUIDES_ALWAYS and 'class="btn sub"' not in _body:
+            _cta=('<div class="gsoon"><a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer">'
+                  '<span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a></div>')
+            if _body.startswith('<p class="gintro">'):
+                _end=_body.find('</p>')
+                _body=_body[:_end+4]+_cta+_body[_end+4:]
+            else:
+                _body=_cta+_body
         _h+=(f'<main class="wrap mapbody"><nav class="crumb"><a href="index.html">الرئيسية</a> / '
              f'<a href="map.html">خريطة مشروعك</a> / <span>{E(_g["name"])}</span> / <span>{E(_x["name"])}</span></nav>'
              f'<div class="acthead"><h1>{E(_x["name"])}</h1>'
              f'<span class="mcount">{E(_g["name"])}</span></div>'
              +_body
              +f'<a class="nextp" href="map.html"><b>← رجوع لخريطة مشروعك</b></a></main>'+foot())
-        _pg=withgcss(_h) if (_gi or _gm) else _h
+        _pg=withgcss(_h) if (_gi or _gm or 'class="gsoon"' in _h) else _h
         if _isempty:
             _pg=_pg.replace('</head>','<meta name="robots" content="noindex,follow">'
                 '<style>.gempty{background:#fff;border:1px solid #e3ebfa;border-radius:16px;padding:22px 18px;text-align:center;box-shadow:0 8px 24px #0d22570d;margin:6px 0 18px}'
@@ -1868,6 +1879,23 @@ w('search.html',_sp)
 json.dump(dict(cnt=cnt,latest=[i['id'] for i in latestV+latestS],items=len(items),unt=UNT,shorts=len(allS)),open('/tmp/summary.json','w'))
 # ---- sitemap.xml: كل الصفحات المتولدة (تتجدد مع كل بناء)
 import glob as _glob
+# Pages that are retained on the site but no longer generated from current video data
+# still need the current subscribe markup so future deployments do not leave old styling.
+if os.path.basename(os.getcwd()) == '_b' and os.path.isdir('../v'):
+    _built_v={os.path.basename(f) for f in _glob.glob('v/*.html')}
+    _old_label='يسعدنا انضمامك إلى قناة مهارات النجاح'
+    _new_label='<span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span>'
+    for _old_v in _glob.glob('../v/*.html'):
+        _name=os.path.basename(_old_v)
+        if _name in _built_v: continue
+        try:
+            _html=open(_old_v,encoding='utf8').read()
+        except Exception:
+            continue
+        if 'class="btn sub"' in _html and _old_label in _html:
+            os.makedirs('v',exist_ok=True)
+            open(os.path.join('v',_name),'w',encoding='utf8').write(_html.replace(_old_label,_new_label,1))
+            print('v/ sync: refreshed subscribe markup in retained page',_name)
 _today=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 def _empty_guide(p):
     """صفحة دليل من غير أي فيديو ولا بنود ولا أسئلة = فاضية: مش بتتحط في السايتماب (الصفحة نفسها بتفضل موجودة)"""
@@ -1890,17 +1918,11 @@ print('sitemap urls',len(_locs))
 
 print(cnt,len(items),UNT,len(allS),[i['t'][:30] for i in latestV+latestS])
 
-# ---- تزامن مجلد m/ على الموقع مع البناء ----
-# البناء بيولّد m/ جوه _b والوركفلو بينسخها فوق m/ بالزيادة بس،
-# فصفحة قديمة مابقاش ليها مقطع بتفضل سايبة على الموقع للأبد.
-# هنا بنشيلها من مجلد الموقع، وبس لو البناء ولّد 90% من عدد الصفحات الحالية على الأقل.
+# Keep all existing public m/ URLs even when the current build no longer emits them.
+# They may still be bookmarked or indexed, so this build never removes old m/ files.
 if os.path.basename(os.getcwd()) == '_b' and os.path.isdir('../m'):
-    _oldm = sorted(_glob.glob('../m/*.html'))
+    _oldm = {os.path.basename(f) for f in _glob.glob('../m/*.html')}
     _newm = {os.path.basename(f) for f in _glob.glob('m/*.html')}
-    if len(_newm) * 10 >= len(_oldm) * 9:
-        for _f in _oldm:
-            if os.path.basename(_f) not in _newm:
-                os.remove(_f)
-                print('m/ sync: removed stale page', os.path.basename(_f))
-    else:
-        print('m/ sync skipped: build has', len(_newm), 'pages, site has', len(_oldm))
+    _retained = sorted(_oldm - _newm)
+    if _retained:
+        print('m/ sync: retaining', len(_retained), 'existing public pages absent from this build')
