@@ -424,8 +424,8 @@ h=head('مهارات النجاح | طور مهاراتك وحقق أهدافك'
 h+=f'''<main>
 <section class="hero"><div class="wrap herow">
 <div class="htxt"><div class="hcard"><span class="hcap"><img src="assets/logo.png" alt="مهارات النجاح" width="96" height="96"></span>
-<div class="tblock"><h1 class="t1">مهارات النجاح</h1><i class="swoosh"></i><div class="t2">تعلم <b>•</b> تطور <b>•</b> استثمر</div><div class="t3">معرفة تصنع الفرق... ومهارات تصنع النجاح</div></div>
-<p class="hsub">منصة عربية متكاملة للتعلم وتطوير الذات واكتساب المهارات وبناء مستقبل أفضل.</p>
+<div class="tblock"><h1 class="t1">دليلك العملي لمهارات الشغل والحياة</h1><i class="swoosh"></i><div class="t2">تعلم <b>•</b> تطور <b>•</b> استثمر</div></div>
+<p class="hsub">محتوى متنوع ومجاني في مختلف المجالات، يساعدك على التعلم وتطوير الذات واكتساب مهارات جديدة، في العمل والحياة، وبناء مستقبل أفضل.</p>
 <div class="hpills"><a class="hp g" href="self-growth.html">التطوير الذاتي</a><a class="hp b" href="skills.html">المهارات</a><a class="hp p" href="cat-money.html">المال والاستثمار</a></div></div></div>
 <div class="himg"><img src="assets/hero.jpg" alt="مهارات النجاح: نجاح وتوازن في الحياة" width="635" height="475"></div>
 </div></section>
