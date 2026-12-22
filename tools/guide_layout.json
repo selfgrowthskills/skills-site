@@ -1,111 +1,112 @@
 {
-  "ecommerce": {
-    "hero": "oYEGv8qY_Kw",
-    "cards": true,
-    "videos_first": true
-  },
-  "freelance": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "property-maintenance": {
-    "cards": true,
-    "videos_first": true
-  },
-  "realestate": {
-    "videos_first": true
-  },
-  "pet-supplies": {
-    "videos_first": true
-  },
-  "capital-growth": {
-    "cards": true,
-    "videos_first": true
-  },
-  "money-management": {
-    "cards": true,
-    "videos_first": true
-  },
-  "long-term-wealth": {
-    "cards": true,
-    "videos_first": true
-  },
-  "gifts": {
-    "cards": true,
-    "videos_first": true
-  },
-  "bookstores": {
-    "cards": true,
-    "videos_first": true
-  },
-  "medical-labs": {
-    "cards": true,
-    "videos_first": true
-  },
-  "personal-care": {
-    "cards": true,
-    "videos_first": true
-  },
-  "invest-basics": {
-    "cards": true,
-    "videos_first": true
-  },
-  "sports-gyms": {
-    "cards": true,
-    "videos_first": true
-  },
-  "mobiles": {
-    "cards": true,
-    "videos_first": true
-  },
-  "watches": {
-    "cards": true,
-    "videos_first": true
-  },
-  "business-success": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "success-motivation": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "time-focus": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "career-path": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "psychology": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "management": {
-    "cards": true,
-    "videos_first": true,
-    "vcard": true
-  },
-  "gold-jewelry": {
-    "cards": true,
-    "videos_first": true,
-    "count_line": true
-  },
-  "antiques": {
-    "cards": true,
-    "videos_first": true,
-    "count_line": true
-  },
-  "flowers": {
-    "cards": true,
-    "videos_first": true,
-    "count_line": true
-  }
+ "ecommerce": {
+  "hero": "oYEGv8qY_Kw",
+  "cards": true,
+  "videos_first": true
+ },
+ "freelance": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "property-maintenance": {
+  "cards": true,
+  "videos_first": true
+ },
+ "realestate": {
+  "videos_first": true
+ },
+ "pet-supplies": {
+  "videos_first": true
+ },
+ "capital-growth": {
+  "cards": true,
+  "videos_first": true
+ },
+ "money-management": {
+  "cards": true,
+  "videos_first": true
+ },
+ "long-term-wealth": {
+  "cards": true,
+  "videos_first": true
+ },
+ "bookstores": {
+  "cards": true,
+  "videos_first": true
+ },
+ "medical-labs": {
+  "cards": true,
+  "videos_first": true
+ },
+ "personal-care": {
+  "cards": true,
+  "videos_first": true
+ },
+ "invest-basics": {
+  "cards": true,
+  "videos_first": true
+ },
+ "sports-gyms": {
+  "cards": true,
+  "videos_first": true
+ },
+ "mobiles": {
+  "cards": true,
+  "videos_first": true
+ },
+ "watches": {
+  "cards": true,
+  "videos_first": true
+ },
+ "business-success": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "success-motivation": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "time-focus": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "career-path": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "psychology": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "management": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
+ },
+ "gold-jewelry": {
+  "cards": true,
+  "videos_first": true,
+  "count_line": true
+ },
+ "antiques": {
+  "cards": true,
+  "videos_first": true,
+  "count_line": true
+ },
+ "flowers": {
+  "cards": true,
+  "videos_first": true,
+  "count_line": true
+ },
+ "accessories-gifts": {
+  "cards": true,
+  "videos_first": true,
+  "count_line": true
+ }
 }
