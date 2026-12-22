@@ -12,8 +12,8 @@
    "time": "19:30",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": "accessories-gifts",
-   "activity_name": "دليل إدارة محلات الهدايا",
+   "activity": "accessories-gifts-toys",
+   "activity_name": "دليل إدارة محلات الإكسسوارات والهدايا وألعاب الأطفال",
    "band": 2,
    "note": ""
   },
@@ -42,8 +42,8 @@
    "time": "20:00",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": "accessories-gifts",
-   "activity_name": "دليل إدارة محلات الهدايا",
+   "activity": "accessories-gifts-toys",
+   "activity_name": "دليل إدارة محلات الإكسسوارات والهدايا وألعاب الأطفال",
    "band": 1,
    "note": "مبيعات موسمية"
   },
@@ -102,8 +102,8 @@
    "time": "20:00",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": "toys",
-   "activity_name": "دليل إدارة محلات ألعاب الأطفال",
+   "activity": "accessories-gifts-toys",
+   "activity_name": "دليل إدارة محلات الإكسسوارات والهدايا وألعاب الأطفال",
    "band": 1,
    "note": "مبيعات بدون خصم"
   },
