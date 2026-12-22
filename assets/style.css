@@ -39,7 +39,8 @@ h1 span{color:var(--orange)}
 .newhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .newhead h2{margin:0;font-size:28px}
 .all{color:var(--blue);font-weight:700;font-size:15px}
-.newgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.newgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.newgrid>*{min-width:0}
 /* شريط «أحدث الفيديوهات»: نشيل شارة «شاهد على يوتيوب» عشان ما تغطيش مدة الفيديو */
 .newbox .wy{display:none}
 /* video cards */
@@ -115,7 +116,7 @@ summary{font-weight:700;font-size:18px;cursor:pointer}
 details p{margin:10px 0 0;color:#475569}
 /* responsive */
 @media(max-width:980px){
- .newgrid{grid-template-columns:repeat(2,1fr)}
+ .newgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cgrid{grid-template-columns:repeat(2,1fr)}
  h1{font-size:44px}
  .feat{grid-template-columns:repeat(3,1fr);row-gap:14px}
@@ -141,7 +142,7 @@ details p{margin:10px 0 0;color:#475569}
  .newhead{gap:10px}
  .newhead h2{font-size:21px;white-space:nowrap}
  .newhead .all{font-size:13px;white-space:nowrap}
- .newgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .newgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .wy{font-size:11px;padding:2px 7px}
  .sec{font-size:22px;gap:10px}.sec::before,.sec::after{width:24px}
  .cgrid{grid-template-columns:1fr;gap:16px}
