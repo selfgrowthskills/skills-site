@@ -1616,7 +1616,8 @@ for _g in GUIDES:
                              '.gmorecards .mcard{max-width:560px}</style></head>',1)
         w(_p,_pg)
 # ---- الأدلة اللي اتدمجت: صفحاتها القديمة بتحوّل للدليل الجديد (مفيش لينك بيقع)
-REDIRECTS={'gyms':'sports-gyms','sports-clubs':'sports-gyms'}
+REDIRECTS={'gyms':'sports-gyms','sports-clubs':'sports-gyms',
+           'accessories':'accessories-gifts-toys','gifts':'accessories-gifts-toys','toys':'accessories-gifts-toys'}
 for _old,_new in REDIRECTS.items():
     _tgt='map-guide-'+_new+'.html'
     _nm=next((x['name'] for _gg in GUIDES for x in _gg['guides'] if x['slug']==_new),'خريطة مشروعك')
