@@ -102,5 +102,10 @@
   "cards": true,
   "videos_first": true,
   "count_line": true
+ },
+ "flowers": {
+  "cards": true,
+  "videos_first": true,
+  "vcard": true
  }
 }
