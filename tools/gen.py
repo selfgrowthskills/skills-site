@@ -202,7 +202,9 @@ allS=[i for i in items if i['k']=='S']
 NEWCSS='<style>.newsub{font-size:19px;font-weight:800;color:#0d2257;margin:22px 0 12px}.newsubrow{display:flex;align-items:center;justify-content:space-between;margin-top:22px}.newsubrow .newsub{margin:0}</style>'
 def url(i): return f"https://www.youtube.com/watch?v={i['id']}" if i['k']=='V' else f"https://www.youtube.com/shorts/{i['id']}"
 # غلاف محلي بديل للفيديوهات اللي يوتيوب مش بيوفر لها صورة (كل المقاسات بترجع 404)
-THUMB_OVR={'OnjecPh95UY':'assets/thumb-OnjecPh95UY.jpg'}
+THUMB_OVR={'OnjecPh95UY':'assets/thumb-OnjecPh95UY.jpg',
+           'LsE-AzsGd4g':'assets/thumb-LsE-AzsGd4g.jpg',
+           'sozWy_N-_PY':'assets/thumb-sozWy_N-_PY.jpg'}
 def th(vid,size='hqdefault'):
     return THUMB_OVR.get(vid) or f'https://i.ytimg.com/vi/{vid}/{size}.jpg'
 def thumb(i): return th(i['id'],'mqdefault' if i['k']=='V' else 'hqdefault')
