@@ -143,5 +143,9 @@
  "pharmacies": {
   "cards": true,
   "videos_first": true
+ },
+ "car-showrooms": {
+  "cards": true,
+  "videos_first": true
  }
 }
