@@ -135,5 +135,9 @@
  "wedding-halls": {
   "cards": true,
   "videos_first": true
+ },
+ "clinics": {
+  "cards": true,
+  "videos_first": true
  }
 }
