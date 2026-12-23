@@ -139,5 +139,9 @@
  "clinics": {
   "cards": true,
   "videos_first": true
+ },
+ "pharmacies": {
+  "cards": true,
+  "videos_first": true
  }
 }
