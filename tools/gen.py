@@ -290,7 +290,7 @@ def shbtn(u,t,img=None,label='مشاركة',cls='',aria=None,site=None,siteonly=
       +f' aria-label="{E(aria)}">{SHARE_ICON}'
       +(f'<span>{E(label)}</span>' if label else '')+'</button>')
 SITE_SHARE=shbtn(SITE,'موقع قناة النجاح',SITE+'assets/logo.png',None,'icon','مشاركة الموقع',site=SITE,siteonly=True)
-NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','ابدأ من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('about.html','من نحن')]
+NAV=[('index.html','الرئيسية'),('categories.html','الأقسام'),('map.html','خريطة مشروعك'),('start.html','خد أول خطوة من هنا'),('assistant.html','مساعدك الشخصي'),('videos.html','الفيديوهات'),('shorts.html','الشورتس'),('skills.html','المهارات'),('self-growth.html','التطوير الذاتي'),('life-success.html','النجاح في الحياة'),('about.html','من نحن')]
 def head(title,desc,active,path='',base=False,img=None,imgw=1200,imgh=630,ogtype='website'):
     BASE='<base href="../">' if base else ''
     CANON=SITE+path if path else SITE
@@ -387,7 +387,7 @@ def glcount(n,count_only=False,move_line=False,force_sub=False):
     if (n in (1,2) and not count_only) or force_sub:
         line='' if move_line else '<p class="gvline">'+SOON_LINE+'</p>'
         return ('<div class="gsoon">'+line
-                +'<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a></div>')
+                +'<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span></a></div>')
     return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
 def w(name,s): open(name,'w',encoding='utf8').write(fixw(s))
 
@@ -581,7 +581,7 @@ for i in items:
     p+=f'''<main class="wrap vpage" style="--c:{COL[i['c']]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="cat-{i['c']}.html">{n}</a> / <span>تفاصيل الفيديو</span></nav>
 <article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
 <div class="vinfo"><h1>{E(i['t'])}</h1><div class="vdesc">{fmt(DESC[i['id']])}</div>
-<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
+<div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span></a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
     open(f"v/{i['id']}.html",'w',encoding='utf8').write(withrelcss(fixw(p)))
 # ---- hubs
 def hub(fn,title,sub,cats):
@@ -1123,8 +1123,8 @@ for p in PATHS:
     pt=_tint(p['c'],.90); pb=_tint(p['c'],.72)
     _rows.append(f'<a class="prow" href="path-{p["slug"]}.html" style="--pc:{p["c"]};--pt:{pt};--pb:{pb}"><span class="pimg"><img src="assets/cat-{CATIMG.get(p["slug"],"success")}.jpg" alt="" width="56" height="56" loading="lazy"></span><span class="pmain"><h3>{p["name"]}</h3><p>{p["d"]}</p><span class="pmeta"><span class="chip c">{vcount(p["n"])}</span></span></span><span class="pgo">←</span></a>')
 _first=PATHS[0]['name']
-sp0=head('ابدأ من هنا | مهارات النجاح',PP1,'start.html',path='start.html').replace('</head>',PCSS+'</head>',1)
-sp0+=f'<main class="wrap pwrap"><section class="pintro"><span class="eb">ابدأ من هنا</span><h1>{PTITLE}</h1><p>{PP1}</p><p>{PP2}</p></section><div class="plist">'+''.join(_rows)+f'</div><p class="pend">مش عارف تبدأ منين؟ ابدأ بمسار «{_first}».</p></main>'+foot()
+sp0=head('خد أول خطوة من هنا | مهارات النجاح',PP1,'start.html',path='start.html').replace('</head>',PCSS+'</head>',1)
+sp0+=f'<main class="wrap pwrap"><section class="pintro"><span class="eb">خد أول خطوة من هنا</span><h1>{PTITLE}</h1><p>{PP1}</p><p>{PP2}</p></section><div class="plist">'+''.join(_rows)+f'</div><p class="pend">مش عارف تبدأ منين؟ ابدأ بمسار «{_first}».</p></main>'+foot()
 w('start.html',sp0)
 for k,p in enumerate(PATHS):
     pt=_tint(p['c'],.92); pb=_tint(p['c'],.72)
@@ -1137,7 +1137,7 @@ for k,p in enumerate(PATHS):
         rr+='</div>'
     nx=PATHS[(k+1)%len(PATHS)]
     pg=head(p['name']+' | مهارات النجاح',p['d'],'start.html',path='path-'+p['slug']+'.html').replace('</head>',PCSS+'</head>',1)
-    pg+=f'<main class="wrap pwrap" style="--pc:{p["c"]};--pt:{pt};--pb:{pb}"><a class="crumb" href="start.html">→ ابدأ من هنا</a><section class="phead"><h1>{p["name"]}</h1><p style="margin:8px 0 0;font-size:14px;color:#42526e;line-height:1.7">{p["d"]}</p><div class="m"><span class="chip c">{vcount(p["n"])}</span></div></section><div class="why"><b>ليه الترتيب ده</b><span>{p["why"]}</span></div>{rr}<a class="nextp" href="path-{nx["slug"]}.html"><span>المسار التالي</span><b>{nx["name"]} ←</b></a></main>'+foot()
+    pg+=f'<main class="wrap pwrap" style="--pc:{p["c"]};--pt:{pt};--pb:{pb}"><a class="crumb" href="start.html">→ خد أول خطوة من هنا</a><section class="phead"><h1>{p["name"]}</h1><p style="margin:8px 0 0;font-size:14px;color:#42526e;line-height:1.7">{p["d"]}</p><div class="m"><span class="chip c">{vcount(p["n"])}</span></div></section><div class="why"><b>ليه الترتيب ده</b><span>{p["why"]}</span></div>{rr}<a class="nextp" href="path-{nx["slug"]}.html"><span>المسار التالي</span><b>{nx["name"]} ←</b></a></main>'+foot()
     w('path-'+p['slug']+'.html',pg)
 
 # ---- static pages
@@ -1559,7 +1559,7 @@ for _g in GUIDES:
                         _act=_act[len(_pre):]; break
             _sect=('map-%s.html'%_x['activity']) if _x.get('activity') else 'map.html#acts'
             _body=('<div class="gempty"><p class="gvline">الدليل ده لسه بيتجهّز — قريبًا هتلاقي هنا فيديوهات '+E(_act)+'</p>'
-                   '<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a>'
+                   '<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span></a>'
                    '<p class="glinks"><a href="map.html">← خريطة مشروعك</a><a href="'+_sect+'">'+E(_g['name'])+'</a></p></div>')
             _full=EMPTY_FULL.get(_x['slug'])
             if _full:
@@ -1588,7 +1588,7 @@ for _g in GUIDES:
             _body+='<p class="gvline">'+SOON_LINE+'</p>'
         if _x['slug'] in SUBSCRIBE_GUIDES_ALWAYS and 'class="btn sub"' not in _body:
             _cta=('<div class="gsoon"><a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer">'
-                  '<span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span></a></div>')
+                  '<span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span></a></div>')
             if _body.startswith('<p class="gintro">'):
                 _end=_body.find('</p>')
                 _body=_body[:_end+4]+_cta+_body[_end+4:]
@@ -1890,8 +1890,8 @@ import glob as _glob
 # still need the current subscribe markup so future deployments do not leave old styling.
 if os.path.basename(os.getcwd()) == '_b' and os.path.isdir('../v'):
     _built_v={os.path.basename(f) for f in _glob.glob('v/*.html')}
-    _old_label='يسعدنا انضمامك إلى قناة مهارات النجاح'
-    _new_label='<span>يسعدنا انضمامك في</span><br><span>قناة مهارات النجاح</span>'
+    _old_label='يسعدنا انضمامك في قناة مهارات النجاح'
+    _new_label='<span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span>'
     for _old_v in _glob.glob('../v/*.html'):
         _name=os.path.basename(_old_v)
         if _name in _built_v: continue
