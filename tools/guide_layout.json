@@ -120,11 +120,7 @@
   "cards": true,
   "videos_first": true
  },
- "sweets": {
-  "cards": true,
-  "videos_first": true
- },
- "hospitals": {
+ "clothing": {
   "cards": true,
   "videos_first": true
  }
