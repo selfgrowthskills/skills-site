@@ -382,7 +382,6 @@ SOON_LINE_BOTTOM = {
 HIDE_FROM_GUIDE_CARDS={'m2Me4yQt6ws'}
 
 SUBSCRIBE_GUIDES_ALWAYS={'ecommerce','pet-supplies'}
-WIDE_ITEMS={'management'}
 def glcount(n,count_only=False,move_line=False,force_sub=False):
     """Count line for guide videos; selected guides keep the subscribe button up top and move the same note below videos."""
     if (n in (1,2) and not count_only) or force_sub:
@@ -1615,18 +1614,6 @@ for _g in GUIDES:
         if _lay.get('cards'):
             _pg=_pg.replace('</head>','<style>.gmorecards{display:grid;gap:12px;margin:14px 0}'
                              '.gmorecards .mcard{max-width:560px}</style></head>',1)
-        # أدلة بعينها: بنود عملية بعرض الصفحة في عمودين لما الكارت يفتح (محمد، ٢٣ ديسمبر ٢٠٢٦)
-        if _x['slug'] in WIDE_ITEMS:
-            _pg=_pg.replace('</head>','<style>'
-                '@media(min-width:820px){'
-                '.gvgrid .gvcard:has(.gpanel:not([hidden])){grid-column:1/-1}'
-                '.gvgrid .gvcard:has(.gpanel:not([hidden])) .mimg{max-width:560px;margin:0 auto}'
-                '.gvgrid .gvcard:has(.gpanel:not([hidden])) .gvbtns{max-width:560px;margin:0 auto}'
-                '.gvgrid .gpanel:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}'
-                '.gvgrid .gpanel:not([hidden]) .gphead{grid-column:1/-1}'
-                '.gvgrid .gpanel:not([hidden]) .gitem{background:#f8faff;border:1px solid #e6e9f0;border-radius:12px;padding:12px 14px;margin:0}'
-                '}'
-                '</style></head>',1)
         w(_p,_pg)
 # ---- الأدلة اللي اتدمجت: صفحاتها القديمة بتحوّل للدليل الجديد (مفيش لينك بيقع)
 REDIRECTS={'gyms':'sports-gyms','sports-clubs':'sports-gyms',
@@ -1762,13 +1749,14 @@ def ep_write(vid):
     _pp=e.get('parent')
     ttl=f"{title} | {_pp['name'] if _pp else 'خريطة مشروعك'}"
     sumtxt=MAPTEXT.get(vid) or (' '.join(c['sum']) if c and c['sum'] else '')
-    dsc=(sumtxt or title)[:150]
+    dsc=(re.sub(r'\s+',' ',sumtxt) or title)[:150]
     ep=head(ttl,dsc,(_pp['href'] if _pp else 'map.html'),base=True,path=f"m/{vid}.html",img=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
     _pc=(f'<a href="{_pp["href"]}">{E(_pp["name"])}</a> / ' if _pp else '<a href="map.html">خريطة مشروعك</a> / ')
     ep+=f'<main class="wrap epage"><nav class="crumb"><a href="index.html">الرئيسية</a> / '+_pc+f'{e["crumb"]} / <span>الحلقة</span></nav>'
     ep+=f'<article class="epis"><h1>{E(title)}</h1>'
     if sumtxt:
-        ep+=f'<div class="epsum"><b>الحل</b><p>{E(sumtxt)}</p></div>'
+        _paras=[x.strip() for x in sumtxt.split('\n') if x.strip()]
+        ep+='<div class="epsum"><b>الحل</b>'+''.join(f'<p>{E(x)}</p>' for x in _paras)+'</div>'
     ep+=(f'<div class="epvideo"><a class="epfacade" href="{url(i)}" target="_blank" rel="noopener noreferrer" aria-label="شاهد الحلقة على يوتيوب">'
          f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="{E(title)}" width="480" height="360">'
          f'<span class="epplay" aria-hidden="true"></span></a></div>')
