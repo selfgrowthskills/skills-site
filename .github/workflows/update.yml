@@ -134,6 +134,7 @@ jobs:
           import os
           import re
           import xml.etree.ElementTree as ET
+          from collections import Counter
 
           # كلمات مفتاحية لكل دليل نشاط (slug من tools/guides.json)
           KEYWORDS = {
@@ -266,6 +267,39 @@ jobs:
               auto_path = 'tools/auto_scheduled.json'
               auto = json.load(open(auto_path, encoding='utf8')) if os.path.exists(auto_path) else {'videos': []}
 
+              # قسم الفيديو = قسم الدليل نفسه: من الفيديوهات المسجلة يدويًا للدليل،
+              # وإلا من قسم مجموعة الدليل. عشان الفيديو المتوزع تلقائيًا مايقعش على تصنيف العنوان.
+              GROUP_CAT = {'retail': 'sales', 'food': 'mgmt', 'health': 'mgmt', 'auto': 'sales',
+                           'fitness': 'sales', 'pets': 'sales', 'services': 'sales',
+                           'business': 'mgmt', 'invest': 'money', 'selfdev': 'success', 'property': 'realestate'}
+              CAT_SECTION = {'sales': 'التسويق والمبيعات والتواصل', 'realestate': 'العقارات',
+                             'mgmt': 'الإدارة والقيادة والوظيفة', 'money': 'المال والثروة والدخل',
+                             'success': 'النجاح والتحفيز والتغيير', 'psych': 'فهم النفس والتفكير',
+                             'time': 'التركيز والوقت والعادات', 'stocks': 'البورصة والأسهم',
+                             'projects': 'إدارة المشروعات والأعمال'}
+              GUIDE_GROUP = {x['slug']: g.get('slug') for g in guides for x in g['guides']}
+              GUIDE_CAT_OVERRIDE = {'travel-agencies': 'sales'}
+              _byguide = {}
+              for _v in sched['videos']:
+                  if _v.get('activity') and _v.get('cat'):
+                      _byguide.setdefault(_v['activity'], []).append(_v['cat'])
+
+              def guide_cat(slug):
+                  if slug in GUIDE_CAT_OVERRIDE:
+                      return GUIDE_CAT_OVERRIDE[slug]
+                  cats = _byguide.get(slug) or []
+                  if cats:
+                      return Counter(cats).most_common(1)[0][0]
+                  return GROUP_CAT.get(GUIDE_GROUP.get(slug))
+
+              # إصلاح أي سجل توزيع تلقائي قديم قسمه فاضي
+              for _v in auto['videos']:
+                  if not _v.get('cat') and _v.get('activity'):
+                      _c = guide_cat(_v['activity'])
+                      if _c:
+                          _v['cat'] = _c
+                          _v['section'] = CAT_SECTION.get(_c)
+
               assigned = {v['id'] for v in sched['videos'] if v.get('activity')}
               gv = json.load(open('tools/guide_videos.json', encoding='utf8'))
               assigned |= {r[0] for g in gv.get('guides', {}).values() for r in g.get('v', [])}
@@ -295,8 +329,8 @@ jobs:
                       'at': when.isoformat(),
                       'date': when.date().isoformat(),
                       'time': when.strftime('%H:%M'),
-                      'cat': None,
-                      'section': None,
+                      'cat': guide_cat(m['slug']),
+                      'section': CAT_SECTION.get(guide_cat(m['slug'])),
                       'activity': m['slug'],
                       'activity_name': guide_names[m['slug']],
                       'band': None,
