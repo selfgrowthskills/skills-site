@@ -107,5 +107,9 @@
   "cards": true,
   "videos_first": true,
   "count_line": true
+ },
+ "computers": {
+  "cards": true,
+  "videos_first": true
  }
 }
