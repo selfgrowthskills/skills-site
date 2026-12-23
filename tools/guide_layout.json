@@ -123,5 +123,9 @@
  "clothing": {
   "cards": true,
   "videos_first": true
+ },
+ "furniture": {
+  "cards": true,
+  "videos_first": true
  }
 }
