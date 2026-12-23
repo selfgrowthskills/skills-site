@@ -111,5 +111,13 @@
  "computers": {
   "cards": true,
   "videos_first": true
+ },
+ "travel-agencies": {
+  "cards": true,
+  "videos_first": true
+ },
+ "restaurants": {
+  "cards": true,
+  "videos_first": true
  }
 }
