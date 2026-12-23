@@ -385,7 +385,7 @@ SUBSCRIBE_GUIDES_ALWAYS={'ecommerce','pet-supplies'}
 def glcount(n,count_only=False,move_line=False,force_sub=False):
     """Count line for guide videos; selected guides keep the subscribe button up top and move the same note below videos."""
     if (n in (1,2) and not count_only) or force_sub:
-        line='' if move_line else '<p class="gvline">'+SOON_LINE+'</p>'
+        line=''  # محمد (٢٣ ديسمبر ٢٠٢٦): مفيش سطر «انتظرونا» في أي دليل فيه فيديو منشور
         return ('<div class="gsoon">'+line
                 +'<a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span></a></div>')
     return '<p class="gvline">'+vcount(n)+' في الدليل ده</p>'
@@ -1584,7 +1584,8 @@ for _g in GUIDES:
                    '<p class="epnote">محتوى الدليل التفصيلي لسه بيتجهّز. هيتضاف هنا أول ما يكون جاهز.</p>')
         if _gdesc:
             _body='<p class="gintro">'+E(_gdesc)+'</p>'+_body
-        if _x['slug'] in SOON_LINE_BOTTOM:
+        # محمد (٢٣ ديسمبر ٢٠٢٦): سطر «انتظرونا» يختفي من أي دليل بقى فيه فيديو منشور
+        if _x['slug'] in SOON_LINE_BOTTOM and not _pub:
             _body+='<p class="gvline">'+SOON_LINE+'</p>'
         if _x['slug'] in SUBSCRIBE_GUIDES_ALWAYS and 'class="btn sub"' not in _body:
             _cta=('<div class="gsoon"><a class="btn sub" href="'+CH+'" target="_blank" rel="noopener noreferrer">'
