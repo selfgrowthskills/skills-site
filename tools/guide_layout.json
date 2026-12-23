@@ -127,5 +127,9 @@
  "furniture": {
   "cards": true,
   "videos_first": true
+ },
+ "cafeterias": {
+  "cards": true,
+  "videos_first": true
  }
 }
