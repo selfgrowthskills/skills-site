@@ -205,7 +205,13 @@ def url(i): return f"https://www.youtube.com/watch?v={i['id']}" if i['k']=='V' e
 THUMB_OVR={'OnjecPh95UY':'assets/thumb-OnjecPh95UY.jpg',
            'LsE-AzsGd4g':'assets/thumb-LsE-AzsGd4g.jpg',
            'sozWy_N-_PY':'assets/thumb-sozWy_N-_PY.jpg',
-           '9socuZ9_pfU':'assets/thumb-9socuZ9_pfU.jpg'}
+           '9socuZ9_pfU':'assets/thumb-9socuZ9_pfU.jpg',
+           'QK352PYPI5I':'assets/thumb-QK352PYPI5I.jpg',
+           'Jny7H09Me7I':'assets/thumb-Jny7H09Me7I.jpg',
+           'x1p2BsO0Iao':'assets/thumb-x1p2BsO0Iao.jpg',
+           'F6txxF6BaAs':'assets/thumb-F6txxF6BaAs.jpg',
+           'jxpVXX3CYE8':'assets/thumb-jxpVXX3CYE8.jpg',
+           'n198zvsf7rg':'assets/thumb-n198zvsf7rg.jpg'}
 def th(vid,size='hqdefault'):
     return THUMB_OVR.get(vid) or f'https://i.ytimg.com/vi/{vid}/{size}.jpg'
 def thumb(i): return th(i['id'],'mqdefault' if i['k']=='V' else 'hqdefault')
