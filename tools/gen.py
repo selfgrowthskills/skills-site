@@ -201,7 +201,11 @@ def isnew(i):
 allS=[i for i in items if i['k']=='S']
 NEWCSS='<style>.newsub{font-size:19px;font-weight:800;color:#0d2257;margin:22px 0 12px}.newsubrow{display:flex;align-items:center;justify-content:space-between;margin-top:22px}.newsubrow .newsub{margin:0}</style>'
 def url(i): return f"https://www.youtube.com/watch?v={i['id']}" if i['k']=='V' else f"https://www.youtube.com/shorts/{i['id']}"
-def thumb(i): return f"https://i.ytimg.com/vi/{i['id']}/mqdefault.jpg" if i['k']=='V' else f"https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg"
+# غلاف محلي بديل للفيديوهات اللي يوتيوب مش بيوفر لها صورة (كل المقاسات بترجع 404)
+THUMB_OVR={'OnjecPh95UY':'assets/thumb-OnjecPh95UY.jpg'}
+def th(vid,size='hqdefault'):
+    return THUMB_OVR.get(vid) or f'https://i.ytimg.com/vi/{vid}/{size}.jpg'
+def thumb(i): return th(i['id'],'mqdefault' if i['k']=='V' else 'hqdefault')
 
 # ---- الفيديوهات المجدولة: كروت «قريبًا» لحد ما ميعاد النزول يعدّي
 # المصدر: tools/scheduled_videos.json (اتولد من ملفات الجدولة المعتمدة).
@@ -246,7 +250,7 @@ def sched_card_v(v):
 def sched_card_m(v):
     if sched_state(v)=='soon': return soonmcard(v)
     vid=v['id']; href=v['url']
-    img=f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'
+    img=th(vid)
     dlink=(f'<a class="dlink" href="m/{vid}.html">الوصف والتفاصيل</a>' if mv(vid) else '')
     share=(shbtn(SITE+f"m/{vid}.html",v['title'],img,'مشاركة',aria='مشاركة الفيديو',site=SITE) if mv(vid)
            else shbtn(v['url'],v['title'],img,'مشاركة',aria='مشاركة الفيديو',site=SITE))
@@ -533,7 +537,7 @@ def vguideblock(i):
         if not _d: continue
         _dd=dur(_d.get('d'))
         _cards+=('<div class="gvcard"><a class="mlink" href="v/'+_vid+'.html">'
-                 '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_vid+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
+                 '<span class="mimg"><img src="'+th(_vid)+'" alt="" loading="lazy" width="480" height="360">'
                  '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
                  '<span class="mbody"><span class="mt">'+E(_d['t'])+'</span><span class="mg">دليل عملي بالخطوات</span></span></a></div>')
     _out=('<section class="vguide"><p class="vguideline">الفيديو ده جوه <a href="map-guide-'+_slug+'.html">'+E(_lbl)+'</a></p>')
@@ -579,7 +583,7 @@ for i in items:
     n,_=CATINFO[i['c']]
     p=head(f"{i['t']} | مهارات النجاح",fixw(DESC[i['id']].split('\n')[0])[:150],'',base=True,path=f"v/{i['id']}.html",img=f"https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
     p+=f'''<main class="wrap vpage" style="--c:{COL[i['c']]}"><nav class="crumb"><a href="index.html">الرئيسية</a> / <a href="cat-{i['c']}.html">{n}</a> / <span>تفاصيل الفيديو</span></nav>
-<article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{i['id']}/hqdefault.jpg" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
+<article class="vdetail"><a class="vthumb" href="{url(i)}" target="_blank" rel="noopener noreferrer"><img src="{th(i['id'])}" alt="" width="480" height="360"><span class="play on" aria-hidden="true"></span></a>
 <div class="vinfo"><h1>{E(i['t'])}</h1><div class="vdesc">{fmt(DESC[i['id']])}</div>
 <div class="epcta v"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span><div class="vbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(url(i),i['t'],thumb(i),'مشاركة',cls='lg',aria='مشاركة الفيديو',site=SITE)}<a class="btn sub" href="{SUB}" target="_blank" rel="noopener noreferrer"><span>يسعدنا انضمامك إلى</span><br><span>قناة مهارات النجاح</span></a></div></div></div></article>{vguideblock(i)}{vrel(i)}</main>'''+foot()
     open(f"v/{i['id']}.html",'w',encoding='utf8').write(withrelcss(fixw(p)))
@@ -1235,7 +1239,7 @@ def mcard(vid,t=None):
           +f'</span><span class="mbody"><span class="mt">{E(ttl)}</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
           f'<div class="vfoot"><a class="dlink" href="{detail}">الوصف والتفاصيل</a>'
           f'{shbtn(url(i),ttl,img,"مشاركة",aria="مشاركة الفيديو",site=SITE)}</div></div>')
-    d=dur(i['d']); img=f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'; detail=f'm/{vid}.html'
+    d=dur(i['d']); img=th(vid); detail=f'm/{vid}.html'
     return (f'<div class="mcard"><a class="mlink" href="{E(url(i))}" target="_blank" rel="noopener noreferrer">'
       f'<span class="mimg"><img src="{img}" alt="" loading="lazy" width="480" height="360">'
       f'<span class="play" aria-hidden="true"></span>'
@@ -1476,9 +1480,9 @@ for _g in GUIDES:
                 _btns=((('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
                            ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
                        +'<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
-                       +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],'https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg','مشاركة',cls='gvbtn',aria='مشاركة الفيديو',site=SITE))
+                       +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],th(_z[0]),'مشاركة',cls='gvbtn',aria='مشاركة الفيديو',site=SITE))
                 _ch=('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
-                  '<span class="mimg"><img src="https://i.ytimg.com/vi/'+_z[0]+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
+                  '<span class="mimg"><img src="'+th(_z[0])+'" alt="" loading="lazy" width="480" height="360">'
                   '<span class="play" aria-hidden="true"></span>'+('<span class="dur">'+_dd+'</span>' if _dd else '')+'</span>'
                   '<span class="mbody"><span class="mt">'+E(_z[1])+'</span><span class="mg">دليل عملي بالخطوات</span></span></a>'
                   '<div class="gvbtns">'+_btns+'</div>'
