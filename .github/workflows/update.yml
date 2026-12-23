@@ -86,12 +86,19 @@ jobs:
                   lines.pop()
               txt = '\n'.join(l.rstrip() for l in lines)
               return re.sub(r'\n{3,}', '\n\n', txt).strip()
+          def canonicalize(s):
+              return re.sub(r'https?://ausammohamed[.]github[.]io/skills-site(?:/index[.]html?)?/?', 'https://selfgrowthskills.github.io/skills-site/', s)
+          feed_path = '_b/feed.xml'
+          with open(feed_path, encoding='utf8') as f:
+              feed_xml = canonicalize(f.read())
+          with open(feed_path, 'w', encoding='utf8') as f:
+              f.write(feed_xml)
           feed = {}
-          for e in ET.parse('_b/feed.xml').getroot().findall(ATOM + 'entry'):
+          for e in ET.fromstring(feed_xml).findall(ATOM + 'entry'):
               vid = e.findtext(YT + 'videoId')
               g = e.find(MEDIA + 'group')
               d = g.find(MEDIA + 'description') if g is not None else None
-              txt = clean(d.text or '') if d is not None else ''
+              txt = canonicalize(clean(d.text or '')) if d is not None else ''
               if vid and txt:
                   feed[vid] = txt
           titles = {e['id']: (e.get('title') or '') for e in json.load(open('_b/videos.json'))['entries']}
