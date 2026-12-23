@@ -119,5 +119,13 @@
  "restaurants": {
   "cards": true,
   "videos_first": true
+ },
+ "sweets": {
+  "cards": true,
+  "videos_first": true
+ },
+ "hospitals": {
+  "cards": true,
+  "videos_first": true
  }
 }
