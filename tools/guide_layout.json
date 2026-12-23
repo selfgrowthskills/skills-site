@@ -86,8 +86,7 @@
  },
  "management": {
   "cards": true,
-  "videos_first": true,
-  "vcard": true
+  "videos_first": true
  },
  "gold-jewelry": {
   "cards": true,
