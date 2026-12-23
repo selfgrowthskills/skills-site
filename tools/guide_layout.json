@@ -147,5 +147,9 @@
  "car-showrooms": {
   "cards": true,
   "videos_first": true
+ },
+ "technical-services": {
+  "cards": true,
+  "videos_first": true
  }
 }
