@@ -93,7 +93,7 @@
    <media:description>النجاح مش ضربة حظ شايف شخص ناجح وبتقول ده محظوظ؟ يمكن أنت مش شايف الرحلة! مش كل اللي وصل بدأ من مكان سهل. فيه تعلم وتجارب وأخطاء ومحاولات كتير مش بنشوفها. النجاح محتاج هدف واضح، وتطوير مستمر، وانضباط، وصبر. الحظ ممكن يفتح باب، لكن استعدادك هو اللي يساعدك تستفيد من الفرصة.</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="3"/>
+    <media:statistics views="5"/>
    </media:community>
   </media:group>
  </entry>
@@ -433,7 +433,7 @@ https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32025R2509</media:de
    <media:description></media:description>
    <media:community>
     <media:starRating count="1" average="5.00" min="1" max="5"/>
-    <media:statistics views="46"/>
+    <media:statistics views="47"/>
    </media:community>
   </media:group>
  </entry>
