@@ -23,6 +23,9 @@ CATINFO={
 COL={'money':'#f5b014','success':'#f97316','stocks':'#16a34a','time':'#0ea5e9','sales':'#ec4899','psych':'#8b5cf6','mgmt':'#0891b2','realestate':'#ca8a04','projects':'#1d4ed8'}
 ORDER=['money','success','stocks','time','sales','projects','psych','mgmt','realestate']
 # كروت إضافية مثبّتة في أول قسم: الفيديو بيفضل في قسمه الأساسي وبيظهر كمان أول كارت هنا
+# صفحات نشاط قديمة بقت عندها دليل: الكونونيكال بيشاور على الدليل (محمد، ٢٤ ديسمبر ٢٠٢٦)
+CANON_OVR={'maintenance':'map-guide-property-maintenance.html',
+           'realestate':'map-guide-realestate.html'}
 PIN={}
 FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24, 'إدارة المشروعات والأعمال': 3.95}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
@@ -1392,7 +1395,13 @@ for a in MAP['activities']:
             inner+=f'<div class="mapsec"><span class="bar"></span><h2>{E(_grp["name"])}</h2></div>'
             inner+='<div class="mgrid">'+''.join(mcard(v,t) for v,t in _grp['v'])+'</div>'
     ap+=f'<div class="acthead"><h1>{E(a["name"])}</h1><p>{E(a["desc"])}</p><span class="mcount">{vcount(_cnt)}</span></div>'+inner+'</main>'+foot()
-    w(f"map-{a['slug']}.html",withgcss(ap) if _agc else ap)
+    _apg=withgcss(ap) if _agc else ap
+    # صفحات أنشطة قديمة ليها دليل مقابل: الكونونيكال يروح للدليل عشان جوجل يفهرس الدليل مش النسخة القديمة
+    _cov=CANON_OVR.get(a['slug'])
+    if _cov:
+        _apg=_apg.replace('<link rel="canonical" href="'+SITE+f'map-{a["slug"]}.html">',
+                          '<link rel="canonical" href="'+SITE+_cov+'">',1)
+    w(f"map-{a['slug']}.html",_apg)
 # ---- صفحات الأدلة
 def _gcard(x):
     a=next((v for v in MAP['activities'] if v['slug']==x.get('activity')),None)
