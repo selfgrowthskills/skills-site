@@ -180,7 +180,8 @@
    "activity": "car-showrooms",
    "activity_name": "دليل إدارة معارض السيارات",
    "band": 1,
-   "note": "اختيار العميل"
+   "note": "اختيار العميل",
+   "pending": true
   },
   {
    "order": 13,
@@ -285,7 +286,8 @@
    "activity": "cafeterias",
    "activity_name": "دليل إدارة الكافيتريات",
    "band": 1,
-   "note": "زيادة المبيعات"
+   "note": "زيادة المبيعات",
+   "pending": true
   },
   {
    "order": 20,
@@ -330,7 +332,8 @@
    "activity": "furniture",
    "activity_name": "دليل إدارة محلات الأثاث المنزلي",
    "band": 1,
-   "note": "طريقة العرض"
+   "note": "طريقة العرض",
+   "pending": true
   },
   {
    "order": 23,
@@ -422,7 +425,8 @@
    "activity": "clinics",
    "activity_name": "دليل إدارة العيادات",
    "band": 1,
-   "note": "كفاءة وأرباح"
+   "note": "كفاءة وأرباح",
+   "pending": true
   },
   {
    "order": 29,
@@ -437,7 +441,8 @@
    "activity": "pharmacies",
    "activity_name": "دليل إدارة الصيدليات",
    "band": 1,
-   "note": "١٢ تحدي"
+   "note": "١٢ تحدي",
+   "pending": true
   },
   {
    "order": 30,
@@ -468,7 +473,8 @@
    "activity": "wedding-halls",
    "activity_name": "دليل إدارة قاعات الأفراح",
    "band": 1,
-   "note": "طول السنة"
+   "note": "طول السنة",
+   "pending": true
   },
   {
    "order": 32,
@@ -483,7 +489,8 @@
    "activity": "technical-services",
    "activity_name": "دليل إدارة الخدمات الحرفية",
    "band": 1,
-   "note": "زيادة الدخل"
+   "note": "زيادة الدخل",
+   "pending": true
   },
   {
    "order": 33,
