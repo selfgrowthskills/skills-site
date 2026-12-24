@@ -225,7 +225,7 @@ AR_WD=['الاثنين','الثلاثاء','الأربعاء','الخميس','ا
 AR_MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 
 def _sdt(v): return datetime.datetime.fromisoformat(v['at'])
-def sched_state(v): return 'soon' if NOW < _sdt(v) else 'live'
+def sched_state(v): return 'soon' if (v.get('pending') or NOW < _sdt(v)) else 'live'
 def _hm(d):
     h,m=d.hour,d.minute; ap='ص' if h<12 else 'م'
     return f"{(h%12) or 12}:{m:02d} {ap}"
@@ -238,6 +238,8 @@ def sched_for_cat(c):
 def sched_for_guide(slug):
     return sorted([v for v in SCHED if v.get('activity')==slug],key=lambda v:(v.get('band') or 0,v['at']))
 def _soonattr(v):
+    if v.get('pending'):
+        return 'data-pending="1"'
     return (f'data-live-at="{int(_sdt(v).timestamp()*1000)}" data-href="{E(v["url"])}"'
             f' data-thumb="{E("https://i.ytimg.com/vi/"+v["id"]+"/hqdefault.jpg")}"')
 def _soonbox(cls,sub=True):
@@ -245,6 +247,8 @@ def _soonbox(cls,sub=True):
             '<img src="assets/logo.png" alt="" width="38" height="38">'
             '<b>قريبًا</b>'+('<small>فيديو جديد</small>' if sub else '')+'</span></span>')
 def _soond(v):
+    if v.get('pending'):
+        return '<span class="soond"><span>ينزل قريبًا</span></span>'
     return (f'<span class="soond"><span>{E("ينزل "+soon_when(v))}</span>'
             f'<span>{E(soon_time(v))}</span></span>')
 def sooncard(v):
@@ -1558,10 +1562,14 @@ for _g in GUIDES:
                 _shtml=('<div class="mapsec"><span class="bar"></span><h2>شورتس الدليل</h2></div>'
                         '<p class="gvline">'+str(len(_sall))+' شورت في الدليل ده</p>'+_shtml.split('</h2></div>',1)[1])
                 _cardhtml+=_shtml
-            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM,_x['slug'] in SUBSCRIBE_GUIDES_ALWAYS)+'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>'))+_gm
+            _smap={v['id']:v for v in SCHED}
+            def _zcard(z):
+                if not z[3] and z[0] in _smap: return sched_card_m(_smap[z[0]])
+                return mcard(z[0],z[1])
+            _gm=(_cardhtml if _cards else (glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM,_x['slug'] in SUBSCRIBE_GUIDES_ALWAYS)+'<div class="mgrid">'+''.join(_zcard(z) for z in _vl)+'</div>'))+_gm
             _hero=''; _rest=''
         _pub=[z for z in _vl if z[3]]
-        _isempty=(not _pub) and (not _gi) and (not _gm)
+        _isempty=(not _pub) and (not _gi) and (not _vl)
         if _isempty:
             _act=_x['name']
             if _x.get('cat'):
