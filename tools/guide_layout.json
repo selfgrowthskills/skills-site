@@ -159,5 +159,9 @@
  "hospitals": {
   "cards": true,
   "videos_first": true
+ },
+ "car-parts": {
+  "cards": true,
+  "videos_first": true
  }
 }
