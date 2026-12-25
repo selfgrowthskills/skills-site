@@ -142,8 +142,8 @@ https://eta.gov.eg/ar/commitment-message-stages</media:description>
    <media:thumbnail url="https://i1.ytimg.com/vi/8F8mj8OD6w0/hqdefault.jpg" width="480" height="360"/>
    <media:description></media:description>
    <media:community>
-    <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="0"/>
+    <media:starRating count="1" average="5.00" min="1" max="5"/>
+    <media:statistics views="3"/>
    </media:community>
   </media:group>
  </entry>
@@ -212,7 +212,7 @@ https://eta.gov.eg/ar/commitment-message-stages</media:description>
    <media:description></media:description>
    <media:community>
     <media:starRating count="1" average="5.00" min="1" max="5"/>
-    <media:statistics views="24"/>
+    <media:statistics views="33"/>
    </media:community>
   </media:group>
  </entry>
