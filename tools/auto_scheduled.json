@@ -104,6 +104,36 @@
    "activity_name": "دليل إدارة محلات الزهور",
    "band": null,
    "note": "auto: زهور + تصنيف يدوي: قسم المحلات التجارية"
+  },
+  {
+   "order": 0,
+   "id": "MaA2ks0UAmw",
+   "title": "دليل اداره تجارة الذهب والمجوهرات.. من المصنعية لزيادة الأرباح",
+   "url": "https://youtu.be/MaA2ks0UAmw",
+   "at": "2026-12-26T12:27:15.266694+00:00",
+   "date": "2026-12-26",
+   "time": "12:27",
+   "cat": "sales",
+   "section": "التسويق والمبيعات والتواصل",
+   "activity": "gold-jewelry",
+   "activity_name": "دليل إدارة محلات الذهب والمجوهرات",
+   "band": null,
+   "note": "auto: ذهب"
+  },
+  {
+   "order": 0,
+   "id": "3c9m9Q9zoIA",
+   "title": "سر نجاح المعامل الطبية: إزاي تكسب ثقة المريض",
+   "url": "https://youtu.be/3c9m9Q9zoIA",
+   "at": "2026-12-26T12:27:15.359050+00:00",
+   "date": "2026-12-26",
+   "time": "12:27",
+   "cat": "mgmt",
+   "section": "الإدارة والقيادة والوظيفة",
+   "activity": "medical-labs",
+   "activity_name": "دليل إدارة المعامل الطبية",
+   "band": null,
+   "note": "auto: معامل, تحاليل طبية"
   }
  ]
 }
