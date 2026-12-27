@@ -11,6 +11,29 @@
  </author>
  <published>2025-08-09T07:04:10+00:00</published>
  <entry>
+  <id>yt:video:Bq18giYTqvk</id>
+  <yt:videoId>Bq18giYTqvk</yt:videoId>
+  <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
+  <title>المستثمر المبتدئ</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/Bq18giYTqvk"/>
+  <author>
+   <name>مهارات النجاح</name>
+   <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
+  </author>
+  <published>2026-12-27T16:00:36+00:00</published>
+  <updated>2026-12-27T16:00:45+00:00</updated>
+  <media:group>
+   <media:title>المستثمر المبتدئ</media:title>
+   <media:content url="https://www.youtube.com/v/Bq18giYTqvk?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i3.ytimg.com/vi/Bq18giYTqvk/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="0" average="0.00" min="1" max="5"/>
+    <media:statistics views="0"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
   <id>yt:video:VUsIKqtJi9g</id>
   <yt:videoId>VUsIKqtJi9g</yt:videoId>
   <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
@@ -52,7 +75,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="9"/>
+    <media:statistics views="23"/>
    </media:community>
   </media:group>
  </entry>
@@ -98,7 +121,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="4"/>
+    <media:statistics views="5"/>
    </media:community>
   </media:group>
  </entry>
@@ -330,30 +353,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="1" average="5.00" min="1" max="5"/>
-    <media:statistics views="112"/>
-   </media:community>
-  </media:group>
- </entry>
- <entry>
-  <id>yt:video:yJFe-0bAu9g</id>
-  <yt:videoId>yJFe-0bAu9g</yt:videoId>
-  <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
-  <title>البورصة مش ماكينة فلوس.</title>
-  <link rel="alternate" href="https://www.youtube.com/shorts/yJFe-0bAu9g"/>
-  <author>
-   <name>مهارات النجاح</name>
-   <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
-  </author>
-  <published>2026-12-26T13:00:25+00:00</published>
-  <updated>2026-12-26T13:00:28+00:00</updated>
-  <media:group>
-   <media:title>البورصة مش ماكينة فلوس.</media:title>
-   <media:content url="https://www.youtube.com/v/yJFe-0bAu9g?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
-   <media:thumbnail url="https://i2.ytimg.com/vi/yJFe-0bAu9g/hqdefault.jpg" width="480" height="360"/>
-   <media:description></media:description>
-   <media:community>
-    <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="2"/>
+    <media:statistics views="110"/>
    </media:community>
   </media:group>
  </entry>
