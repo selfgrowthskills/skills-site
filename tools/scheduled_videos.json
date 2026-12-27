@@ -220,12 +220,12 @@
    "at": "2026-12-27T20:00:00+02:00",
    "date": "2026-12-27",
    "time": "20:00",
-   "cat": null,
-   "section": null,
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "قسمه مش واضح — مستني قرار محمد"
+   "cat": "sales",
+   "section": "التسويق والمبيعات والتواصل",
+   "activity": "aluminum",
+   "activity_name": "دليل إدارة محلات الألوميتال",
+   "band": 1,
+   "note": "ربط يدوي بدليل الألوميتال بقرار محمد ٢٧ ديسمبر — البنود بعد النشر من النص"
   },
   {
    "order": 16,
