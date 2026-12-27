@@ -370,12 +370,12 @@
    "at": "2027-01-10T21:00:00+02:00",
    "date": "2027-01-10",
    "time": "21:00",
-   "cat": null,
+   "cat": "sales",
    "section": null,
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "قسمه مش واضح — مستني قرار محمد"
+   "activity": "supermarket",
+   "activity_name": "دليل إدارة السوبر ماركت",
+   "band": 1,
+   "note": "مربوط بدليله — قرار محمد ٢٧ ديسمبر ٢٠٢٦"
   },
   {
    "order": 26,
@@ -432,10 +432,10 @@
    "time": "21:00",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "مضاف من فحص ستوديو ٢٦ ديسمبر ٢٠٢٦"
+   "activity": "used-goods",
+   "activity_name": "دليل إدارة تجارة المستعمل والخردة",
+   "band": 1,
+   "note": "مربوط بدليله — قرار محمد ٢٧ ديسمبر ٢٠٢٦"
   },
   {
    "order": 30,
@@ -550,12 +550,12 @@
    "at": "2027-01-24T20:30:00+02:00",
    "date": "2027-01-24",
    "time": "20:30",
-   "cat": null,
+   "cat": "sales",
    "section": null,
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "قسمه مش واضح — مستني قرار محمد"
+   "activity": "shipping",
+   "activity_name": "دليل إدارة شركات النقل والشحن",
+   "band": 1,
+   "note": "مربوط بدليله — قرار محمد ٢٧ ديسمبر ٢٠٢٦"
   },
   {
    "order": 38,

@@ -183,5 +183,17 @@
  "malls": {
   "cards": true,
   "videos_first": true
+ },
+ "supermarket": {
+  "cards": true,
+  "videos_first": true
+ },
+ "used-goods": {
+  "cards": true,
+  "videos_first": true
+ },
+ "shipping": {
+  "cards": true,
+  "videos_first": true
  }
 }
