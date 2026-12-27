@@ -163,5 +163,9 @@
  "car-parts": {
   "cards": true,
   "videos_first": true
+ },
+ "aluminum": {
+  "cards": true,
+  "videos_first": true
  }
 }
