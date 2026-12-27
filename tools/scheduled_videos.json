@@ -342,9 +342,9 @@
    "time": "21:00",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": null,
-   "activity_name": null,
-   "band": null,
+   "activity": "building-materials",
+   "activity_name": "دليل إدارة محلات مستلزمات البناء والتشييد",
+   "band": 1,
    "note": "مضاف من فحص ستوديو ٢٦ ديسمبر ٢٠٢٦"
   },
   {
@@ -387,10 +387,10 @@
    "time": "20:00",
    "cat": null,
    "section": null,
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "قسمه مش واضح — مستني قرار محمد"
+   "activity": "health-clubs",
+   "activity_name": "دليل إدارة النوادي الصحية",
+   "band": 1,
+   "note": ""
   },
   {
    "order": 27,
@@ -612,10 +612,10 @@
    "time": "21:00",
    "cat": null,
    "section": null,
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "قسمه مش واضح — مستني قرار محمد"
+   "activity": "furniture-moving",
+   "activity_name": "دليل إدارة شركات نقل الأثاث والتركيب والفك والتغليف",
+   "band": 1,
+   "note": ""
   },
   {
    "order": 42,
