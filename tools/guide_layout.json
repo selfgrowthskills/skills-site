@@ -167,5 +167,21 @@
  "aluminum": {
   "cards": true,
   "videos_first": true
+ },
+ "building-materials": {
+  "cards": true,
+  "videos_first": true
+ },
+ "health-clubs": {
+  "cards": true,
+  "videos_first": true
+ },
+ "furniture-moving": {
+  "cards": true,
+  "videos_first": true
+ },
+ "malls": {
+  "cards": true,
+  "videos_first": true
  }
 }
