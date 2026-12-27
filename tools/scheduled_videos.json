@@ -477,10 +477,10 @@
    "time": "19:30",
    "cat": "sales",
    "section": "التسويق والمبيعات والتواصل",
-   "activity": null,
-   "activity_name": null,
-   "band": null,
-   "note": "محتوى عام"
+   "activity": "malls",
+   "activity_name": "دليل إدارة المولات",
+   "band": 1,
+   "note": ""
   },
   {
    "order": 33,
