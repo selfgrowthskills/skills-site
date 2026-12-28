@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _b
-          cp tools/gen.py tools/classify.py tools/mapgen.py tools/map.json tools/map_videos.json tools/map_texts.json tools/descriptions.json _b/
+          cp tools/gen.py tools/classify.py tools/mapgen.py tools/map.json tools/map_videos.json tools/map_texts.json tools/descriptions.json tools/map_detail_additions.json _b/
           CH=https://www.youtube.com/@SkillsSelf-growth
           for t in videos shorts; do
             ok=0
