@@ -1408,6 +1408,8 @@ for a in MAP['activities']:
 def _gcard(x):
     a=next((v for v in MAP['activities'] if v['slug']==x.get('activity')),None)
     return ('<div class="agrid one">'+acard(a)+'</div>') if a else ''
+# This short has no working detail page. Keep the video card, but do not emit a dead details link.
+DETAIL_LINK_OMIT={'PZriFFvUpE0'}
 for _g in GUIDES:
     for _x in _g['guides']:
         _p='map-guide-%s.html'%_x['slug']
@@ -1504,7 +1506,7 @@ for _g in GUIDES:
                             '<button type="button" class="gvbtn gvmore" data-rest="gr-'+_z[0]+'" aria-expanded="false">شوف باقي البنود</button>')
                 _btns=((('<button type="button" class="gvbtn gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false"'
                            ' aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
-                       +'<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
+                       + (('<a class="gvbtn" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>') if _z[0] not in DETAIL_LINK_OMIT else '')
                        +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],th(_z[0]),'مشاركة',cls='gvbtn',aria='مشاركة الفيديو',site=SITE))
                 _ch=('<div class="gvcard"><a class="mlink" href="https://www.youtube.com/watch?v='+_z[0]+'" target="_blank" rel="noopener noreferrer">'
                   '<span class="mimg"><img src="'+th(_z[0])+'" alt="" loading="lazy" width="480" height="360">'
@@ -1520,7 +1522,7 @@ for _g in GUIDES:
                     _ch=('<div class="vw">'+vcard0(_it0)
                          +'<div class="vfoot">'
                          +(('<button type="button" class="dlink gvtog" data-panel="gp-'+_z[0]+'" aria-expanded="false" aria-controls="gp-'+_z[0]+'">بنود عملية</button>') if _pane else '')
-                         +'<a class="dlink" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>'
+                         +(('<a class="dlink" href="m/'+_z[0]+'.html">الوصف والتفاصيل</a>') if _z[0] not in DETAIL_LINK_OMIT else '')
                          +shbtn('https://www.youtube.com/watch?v='+_z[0],_z[1],'https://i.ytimg.com/vi/'+_z[0]+'/mqdefault.jpg','مشاركة',aria='مشاركة الفيديو',site=SITE)
                          +'</div>'
                          +'<div class="gpanel" id="gp-'+_z[0]+'" hidden><div class="gphead"><span class="gptitle">بنود عملية</span>'
