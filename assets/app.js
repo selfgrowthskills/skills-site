@@ -211,3 +211,181 @@ Array.prototype.forEach.call(cards,function(c){
  }
 });
 })();
+/* تفاصيل الفيديو داخل الكارت: تُحمّل عند الفتح فقط، وتبقى روابط m/ و v/ المباشرة متاحة. */
+(function(){
+'use strict';
+var seq=0;
+var allowed={a:1,b:1,br:1,div:1,em:1,h2:1,h3:1,li:1,ol:1,p:1,span:1,strong:1,ul:1};
+var safeClasses={bl:1,eplist:1,epnote:1,epsec:1,epsum:1,mapdescription:1,tags:1,vdesc:1};
+function detailAnchor(node){
+ return node&&node.closest?node.closest('a.dlink, a.asst-more'):null;
+}
+function baseNode(link){
+ return link.closest('.vfoot, .sfoot, .asst-foot')||link.parentElement;
+}
+function detailPanel(link){
+ var foot=baseNode(link);
+ if(!foot||!foot.parentNode)return null;
+ var key=link.getAttribute('data-detail-panel-id');
+ var panel=key?document.getElementById(key):null;
+ if(panel)return panel;
+ key='detail-inline-'+Date.now().toString(36)+'-'+(++seq);
+ panel=document.createElement('div');
+ panel.id=key;
+ panel.className='gpanel detail-inline-panel';
+ panel.hidden=true;
+ panel.setAttribute('role','region');
+ panel.setAttribute('aria-labelledby',key+'-heading');
+ var header=document.createElement('div');
+ header.className='gphead';
+ var title=document.createElement('span');
+ title.className='gptitle';
+ title.id=key+'-heading';
+ title.textContent='الوصف والتفاصيل';
+ var close=document.createElement('button');
+ close.type='button';
+ close.className='gpx detail-inline-close';
+ close.setAttribute('aria-label','إغلاق الوصف والتفاصيل');
+ close.textContent='×';
+ header.appendChild(title);
+ header.appendChild(close);
+ var body=document.createElement('div');
+ body.className='detail-inline-content';
+ body.setAttribute('aria-live','polite');
+ body.textContent='جاري تحميل الوصف والتفاصيل…';
+ panel.appendChild(header);
+ panel.appendChild(body);
+ foot.insertAdjacentElement('afterend',panel);
+ link.setAttribute('data-detail-panel-id',key);
+ link.setAttribute('aria-controls',key);
+ link.setAttribute('aria-expanded','false');
+ return panel;
+}
+function resetLink(panel){
+ if(!panel||!panel.id)return;
+ document.querySelectorAll('a[data-detail-panel-id]').forEach(function(link){
+  if(link.getAttribute('data-detail-panel-id')===panel.id)link.setAttribute('aria-expanded','false');
+ });
+}
+function closePanels(except){
+ document.querySelectorAll('.gpanel:not([hidden])').forEach(function(panel){
+  if(panel!==except){panel.hidden=true;resetLink(panel);}
+ });
+ document.querySelectorAll('.gvtog[aria-expanded="true"]').forEach(function(button){
+  button.setAttribute('aria-expanded','false');
+ });
+}
+function closePanel(panel,returnFocus){
+ if(!panel)return;
+ panel.hidden=true;
+ resetLink(panel);
+ if(returnFocus){
+  var link=document.querySelector('a[data-detail-panel-id="'+panel.id.replace(/"/g,'')+'"]');
+  if(link&&link.focus)link.focus();
+ }
+}
+function copySafe(node,base){
+ if(node.nodeType===3)return document.createTextNode(node.nodeValue||'');
+ if(node.nodeType!==1)return null;
+ var tag=node.tagName.toLowerCase();
+ if(tag==='script'||tag==='style'||tag==='iframe'||tag==='object'||tag==='form'||tag==='button'||tag==='img'||tag==='svg'||tag==='input'||tag==='video'||tag==='audio')return null;
+ if(!allowed[tag]){
+  var frag=document.createDocumentFragment();
+  Array.prototype.forEach.call(node.childNodes,function(child){var copied=copySafe(child,base);if(copied)frag.appendChild(copied);});
+  return frag;
+ }
+ var clean=document.createElement(tag);
+ var classes=(node.getAttribute('class')||'').split(/\s+/).filter(function(name){return safeClasses[name];});
+ if(classes.length)clean.className=classes.join(' ');
+ if(tag==='a'){
+  var raw=node.getAttribute('href');
+  if(raw){
+   try{
+    var url=new URL(raw,base);
+    if(url.protocol==='https:'||url.protocol==='http:'){
+     clean.href=url.href;
+     clean.target='_blank';
+     clean.rel='noopener noreferrer';
+    }
+   }catch(e){}
+  }
+ }
+ Array.prototype.forEach.call(node.childNodes,function(child){var copied=copySafe(child,base);if(copied)clean.appendChild(copied);});
+ return clean;
+}
+function extractedContent(doc,target){
+ var root=doc.querySelector('.epis');
+ var fragment=document.createDocumentFragment();
+ if(root){
+  Array.prototype.forEach.call(root.children,function(node){
+   if(node.matches('.epvideo, .epcta, .relgrid, .eprel'))return;
+   if(node.matches('.epsec')&&/باقي فيديوهات نفس الموضوع/.test(node.textContent||''))return;
+   if(node.matches('h1'))return;
+   if(node.matches('.epsum, .epnote, .epsec, .mapdescription, .eplist')){
+    var copied=copySafe(node,target.href);if(copied)fragment.appendChild(copied);
+   }
+  });
+ }else{
+  var info=doc.querySelector('.vinfo');
+  var desc=info&&info.querySelector('.vdesc');
+  if(desc){var copied=copySafe(desc,target.href);if(copied)fragment.appendChild(copied);}
+ }
+ return fragment;
+}
+function hasContent(fragment){return !!fragment&&fragment.childNodes&&fragment.childNodes.length>0;}
+function loadPanel(link,panel,target){
+ if(panel.getAttribute('data-loaded')==='1'||panel.getAttribute('data-loading')==='1')return;
+ var body=panel.querySelector('.detail-inline-content');
+ panel.setAttribute('data-loading','1');
+ body.textContent='جاري تحميل الوصف والتفاصيل…';
+ fetch(target.href,{credentials:'same-origin'}).then(function(response){
+  if(!response.ok)throw new Error('detail page not available');
+  return response.text();
+ }).then(function(html){
+  var doc=new DOMParser().parseFromString(html,'text/html');
+  var content=extractedContent(doc,target);
+  if(!hasContent(content))throw new Error('detail content not available');
+  body.textContent='';
+  body.appendChild(content);
+  panel.setAttribute('data-loaded','1');
+  panel.removeAttribute('data-loading');
+ }).catch(function(){
+  panel.removeAttribute('data-loading');
+  window.location.assign(target.href);
+ });
+}
+document.addEventListener('click',function(event){
+ var control=event.target&&event.target.closest?event.target.closest('button[data-panel]'):null;
+ if(control){
+  document.querySelectorAll('.detail-inline-panel:not([hidden])').forEach(function(panel){closePanel(panel,false);});
+ }
+},true);
+document.addEventListener('click',function(event){
+ var close=event.target&&event.target.closest?event.target.closest('.detail-inline-close'):null;
+ if(close){
+  var panel=close.closest('.detail-inline-panel');
+  if(panel){event.preventDefault();closePanel(panel,true);}
+  return;
+ }
+ var link=detailAnchor(event.target);
+ if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ var href=link.getAttribute('href');
+ if(!href)return;
+ var target;
+ try{target=new URL(href,location.href);}catch(e){return;}
+ if(target.origin!==location.origin||!/(?:^|\/)(?:m|v)\/[^/]+\.html$/i.test(target.pathname))return;
+ var panel=detailPanel(link);
+ if(!panel)return;
+ event.preventDefault();
+ if(!panel.hidden){closePanel(panel,false);return;}
+ closePanels(panel);
+ panel.hidden=false;
+ link.setAttribute('aria-expanded','true');
+ loadPanel(link,panel,target);
+});
+document.addEventListener('keydown',function(event){
+ if(event.key!=='Escape'&&event.keyCode!==27)return;
+ var panel=document.querySelector('.detail-inline-panel:not([hidden])');
+ if(panel){event.preventDefault();closePanel(panel,true);}
+});
+})();
