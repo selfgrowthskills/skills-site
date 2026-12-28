@@ -1492,8 +1492,9 @@ for _g in GUIDES:
                     _gts=''
                     if _it.get('at') and _it.get('vid'):
                         _gts='<a class="gts" href="https://youtu.be/'+_it['vid']+'?t='+str(_tsec(_it['at']) or 0)+'" target="_blank" rel="noopener noreferrer">شوف الجزء ده في الفيديو '+E(_it['at'])+'</a>'
+                    _stp=('<p class="gstep"><b>خطوة التنفيذ:</b> '+E(_it['step'])+'</p>') if _it.get('step') else ''
                     _blk=('<div class="gitem" id="'+E(_iid)+'"><h3>'+_arn(_n)+'. '+E(_it['title'])+'</h3><p>'+E(_it['text'])+'</p>'
-                          '<p class="gstep"><b>خطوة التنفيذ:</b> '+E(_it['step'])+'</p>'+_gts+_chips+'</div>')
+                          +_stp+_gts+_chips+'</div>')
                     if _cap and _n>_cap: _more+=_blk
                     else: _pane+=_blk
                 if _more:
