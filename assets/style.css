@@ -479,4 +479,3 @@ body.shopen{overflow:hidden}
 .detail-inline-panel .gpx:hover{background:#eef3ff}
 .detail-inline-content{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
 .detail-inline-content .vdesc,.detail-inline-content .epsum,.detail-inline-content .epnote{margin-bottom:0}
-@media(max-width:620px){.detail-inline-panel .gphead{padding:5px 7px 5px 10px}.detail-inline-panel .gpx{width:40px;height:40px;font-size:22px}}
