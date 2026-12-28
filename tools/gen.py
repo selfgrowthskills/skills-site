@@ -1205,6 +1205,8 @@ import mapgen
 MAP=mapgen.load()
 MAPVID=mapgen.load_videos()
 MAPTEXT=mapgen.load_texts()
+_MDPATH=next((x for x in ('tools/map_detail_additions.json','map_detail_additions.json','../tools/map_detail_additions.json') if os.path.exists(x)),None)
+MAPDETAIL=json.load(open(_MDPATH,encoding='utf8')) if _MDPATH else {}
 _gvpath=next((x for x in ('tools/guide_videos.json','guide_videos.json','../tools/guide_videos.json') if os.path.exists(x)),None)
 _gipath=next((x for x in ('tools/guide_items.json','guide_items.json','../tools/guide_items.json') if os.path.exists(x)),None)
 GI=json.load(open(_gipath,encoding='utf8')) if _gipath else {}
@@ -1780,7 +1782,7 @@ def ep_write(vid):
     c=ep_content(vid)
     _pp=e.get('parent')
     ttl=f"{title} | {_pp['name'] if _pp else 'خريطة مشروعك'}"
-    sumtxt=MAPTEXT.get(vid) or (' '.join(c['sum']) if c and c['sum'] else '')
+    sumtxt=MAPDETAIL.get(vid,{}).get('disclaimer') or MAPTEXT.get(vid) or (' '.join(c['sum']) if c and c['sum'] else '')
     dsc=(re.sub(r'\s+',' ',sumtxt) or title)[:150]
     ep=head(ttl,dsc,(_pp['href'] if _pp else 'map.html'),base=True,path=f"m/{vid}.html",img=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
     _pc=(f'<a href="{_pp["href"]}">{E(_pp["name"])}</a> / ' if _pp else '<a href="map.html">خريطة مشروعك</a> / ')
@@ -1794,9 +1796,18 @@ def ep_write(vid):
          f'<span class="epplay" aria-hidden="true"></span></a></div>')
     if not sumtxt:
         ep+='<p class="epnote">محتوى الحلقة التفصيلي لسه مش متاح. الفيديو نفسه فيه الشرح كامل.</p>'
-    if c and c['key']:
+    _md=MAPDETAIL.get(vid)
+    if _md:
+        ep+='<h2 class="epsec">الوصف</h2><div class="mapdescription">'
+        ep+=''.join(f'<p>{E(x)}</p>' for x in _md.get('description',[]))
+        ep+='</div><h2 class="epsec">الشابترز</h2><ol class="eplist">'
+        ep+=''.join(f'<li>{E(x)}</li>' for x in _md.get('chapters',[]))
+        ep+='</ol><h2 class="epsec">المصادر</h2><ol class="eplist">'
+        ep+=''.join((f'<li><a href="{E(x["url"])}" target="_blank" rel="noopener noreferrer">{E(x["text"])}</a></li>' if x.get('url') else f'<li>{E(x["text"])}</li>') for x in _md.get('sources',[]))
+        ep+='</ol>'
+    if not _md and c and c['key']:
         ep+='<h2 class="epsec">أهم ٣ حاجات تبدأ بها</h2><ol class="eplist">'+''.join(f'<li>{E(x)}</li>' for x in c['key'])+'</ol>'
-    if c and c['steps']:
+    if not _md and c and c['steps']:
         ep+='<h2 class="epsec">الخطوات</h2><ol class="eplist">'+''.join('<li>'+E(_step(x))+'</li>' for x in c['steps'])+'</ol>'
     ep+='<div class="epcta"><span class="epctatxt">الحلقة دي هتفرق في شغلك</span>'
     ep+=f'<div class="epbtns"><a class="btn yt" href="{url(i)}" target="_blank" rel="noopener noreferrer">ابدأ بخطوة</a>{shbtn(SITE+f"m/{vid}.html",title,thumb(i),"مشاركة",cls="lg",aria="مشاركة الحلقة",site=SITE)}</div></div></article>'
