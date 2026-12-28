@@ -218,7 +218,10 @@ var seq=0;
 var allowed={a:1,b:1,br:1,div:1,em:1,h2:1,h3:1,li:1,ol:1,p:1,span:1,strong:1,ul:1};
 var safeClasses={bl:1,eplist:1,epnote:1,epsec:1,epsum:1,mapdescription:1,tags:1,vdesc:1};
 function detailAnchor(node){
- return node&&node.closest?node.closest('a.dlink, a.asst-more'):null;
+ if(!node||!node.closest)return null;
+ var link=node.closest('a.dlink, a.asst-more, a.gvbtn');
+ if(!link)return null;
+ return link.textContent.replace(/\s+/g,' ').trim()==='الوصف والتفاصيل'?link:null;
 }
 function baseNode(link){
  return link.closest('.vfoot, .sfoot, .asst-foot')||link.parentElement;
