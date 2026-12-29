@@ -6,6 +6,16 @@ def fixw(s):
     return s
 from classify import *
 E=html.escape
+_URLRE=re.compile(r'https?://[^\s<>"«»،]+')
+def linkify(s):
+    out=[];last=0
+    for m in _URLRE.finditer(s or ''):
+        out.append(E(s[last:m.start()]))
+        u=m.group(0)
+        out.append('<a href="'+E(u)+'" target="_blank" rel="noopener noreferrer">'+E(u)+'</a>')
+        last=m.end()
+    out.append(E((s or '')[last:]))
+    return ''.join(out)
 CH='https://www.youtube.com/@SkillsSelf-growth'
 SUB=CH+'?sub_confirmation=1'
 FB='https://www.facebook.com/share/1EzjXLhFZm/'
@@ -1784,7 +1794,8 @@ def ep_write(vid):
     c=ep_content(vid)
     _pp=e.get('parent')
     ttl=f"{title} | {_pp['name'] if _pp else 'خريطة مشروعك'}"
-    sumtxt=MAPDETAIL.get(vid,{}).get('disclaimer') or MAPTEXT.get(vid) or (' '.join(c['sum']) if c and c['sum'] else '')
+    _md0=MAPDETAIL.get(vid,{}) or {}
+    sumtxt=_md0.get('disclaimer') or MAPTEXT.get(vid) or ((_md0.get('description') or [''])[0]) or (' '.join(c['sum']) if c and c['sum'] else '')
     dsc=(re.sub(r'\s+',' ',sumtxt) or title)[:150]
     ep=head(ttl,dsc,(_pp['href'] if _pp else 'map.html'),base=True,path=f"m/{vid}.html",img=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",imgw=480,imgh=360,ogtype='video.other')
     _pc=(f'<a href="{_pp["href"]}">{E(_pp["name"])}</a> / ' if _pp else '<a href="map.html">خريطة مشروعك</a> / ')
@@ -1801,12 +1812,20 @@ def ep_write(vid):
     _md=MAPDETAIL.get(vid)
     if _md:
         ep+='<h2 class="epsec">الوصف</h2><div class="mapdescription">'
-        ep+=''.join(f'<p>{E(x)}</p>' for x in _md.get('description',[]))
-        ep+='</div><h2 class="epsec">الشابترز</h2><ol class="eplist">'
-        ep+=''.join(f'<li>{E(x)}</li>' for x in _md.get('chapters',[]))
-        ep+='</ol><h2 class="epsec">المصادر</h2><ol class="eplist">'
-        ep+=''.join((f'<li><a href="{E(x["url"])}" target="_blank" rel="noopener noreferrer">{E(x["text"])}</a></li>' if x.get('url') else f'<li>{E(x["text"])}</li>') for x in _md.get('sources',[]))
-        ep+='</ol>'
+        ep+=''.join(f'<p>{linkify(x)}</p>' for x in _md.get('description',[]))
+        ep+='</div>'
+        if _md.get('items'):
+            ep+='<h2 class="epsec">بنود عملية</h2><ol class="eplist epitems">'
+            ep+=''.join(f'<li>{E(x["text"])}'+(f' <a class="eptime" href="{url(i)}&amp;t={int(x["t"])}s" target="_blank" rel="noopener noreferrer">{E(x["at"])}</a>' if x.get('at') and x.get('t') is not None else '')+'</li>' for x in _md.get('items',[]))
+            ep+='</ol>'
+        if _md.get('chapters'):
+            ep+='<h2 class="epsec">الشابترز</h2><ol class="eplist">'
+            ep+=''.join(f'<li>{E(x)}</li>' for x in _md.get('chapters',[]))
+            ep+='</ol>'
+        if _md.get('sources'):
+            ep+='<h2 class="epsec">المصادر</h2><ol class="eplist">'
+            ep+=''.join((f'<li><a href="{E(x["url"])}" target="_blank" rel="noopener noreferrer">{E(x["text"])}</a></li>' if x.get('url') else f'<li>{E(x["text"])}</li>') for x in _md.get('sources',[]))
+            ep+='</ol>'
     if not _md and c and c['key']:
         ep+='<h2 class="epsec">أهم ٣ حاجات تبدأ بها</h2><ol class="eplist">'+''.join(f'<li>{E(x)}</li>' for x in c['key'])+'</ol>'
     if not _md and c and c['steps']:
