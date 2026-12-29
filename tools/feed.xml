@@ -29,7 +29,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="0"/>
+    <media:statistics views="1"/>
    </media:community>
   </media:group>
  </entry>
@@ -115,7 +115,7 @@ https://selfgrowthskills.github.io/skills-site/
    <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
   </author>
   <published>2026-12-29T17:45:29+00:00</published>
-  <updated>2026-12-29T18:16:59+00:00</updated>
+  <updated>2026-12-29T19:56:14+00:00</updated>
   <media:group>
    <media:title>ازاي تدير فريق العمل وقت الضغط والزحمه</media:title>
    <media:content url="https://www.youtube.com/v/Up4pbLrb1L0?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
@@ -297,7 +297,7 @@ https://www.masrawy.com/autos/autos_news/details/2026/9/5/3043574</media:descrip
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="1"/>
+    <media:statistics views="4"/>
    </media:community>
   </media:group>
  </entry>
@@ -343,7 +343,7 @@ https://www.masrawy.com/autos/autos_news/details/2026/9/5/3043574</media:descrip
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="19"/>
+    <media:statistics views="22"/>
    </media:community>
   </media:group>
  </entry>
@@ -482,7 +482,7 @@ https://alhasswalawfirm.com/law-library/law-25-1968
 ١٦. قبل أي خطوة قضائية، اطلب رد مكتوب على اعتراضك — يوثق موقفك ويحدد اللي باقي خلاف عليه. (57:12)</media:description>
    <media:community>
     <media:starRating count="1" average="5.00" min="1" max="5"/>
-    <media:statistics views="58"/>
+    <media:statistics views="60"/>
    </media:community>
   </media:group>
  </entry>
