@@ -479,3 +479,5 @@ body.shopen{overflow:hidden}
 .detail-inline-panel .gpx:hover{background:#eef3ff}
 .detail-inline-content{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
 .detail-inline-content .vdesc,.detail-inline-content .epsum,.detail-inline-content .epnote{margin-bottom:0}
+
+.eptime{display:inline-block;margin-inline-start:6px;background:#eef4ff;color:#1d4ed8;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}.eptime:hover,.eptime:focus-visible{background:#dfe9ff}
