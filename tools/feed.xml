@@ -11,6 +11,29 @@
  </author>
  <published>2025-08-09T07:04:10+00:00</published>
  <entry>
+  <id>yt:video:AYmdZJX5T_E</id>
+  <yt:videoId>AYmdZJX5T_E</yt:videoId>
+  <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
+  <title>متتبعش القطيع</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/AYmdZJX5T_E"/>
+  <author>
+   <name>مهارات النجاح</name>
+   <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
+  </author>
+  <published>2026-12-29T11:00:04+00:00</published>
+  <updated>2026-12-29T11:00:06+00:00</updated>
+  <media:group>
+   <media:title>متتبعش القطيع</media:title>
+   <media:content url="https://www.youtube.com/v/AYmdZJX5T_E?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/AYmdZJX5T_E/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="0" average="0.00" min="1" max="5"/>
+    <media:statistics views="0"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
   <id>yt:video:_X5K7uDjOD0</id>
   <yt:videoId>_X5K7uDjOD0</yt:videoId>
   <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
@@ -168,7 +191,7 @@ https://alhasswalawfirm.com/law-library/law-25-1968
 ١٦. قبل أي خطوة قضائية، اطلب رد مكتوب على اعتراضك — يوثق موقفك ويحدد اللي باقي خلاف عليه. (57:12)</media:description>
    <media:community>
     <media:starRating count="1" average="5.00" min="1" max="5"/>
-    <media:statistics views="54"/>
+    <media:statistics views="56"/>
    </media:community>
   </media:group>
  </entry>
@@ -443,29 +466,6 @@ https://www.euromonitor.com/retail-in-egypt/report</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
     <media:statistics views="1"/>
-   </media:community>
-  </media:group>
- </entry>
- <entry>
-  <id>yt:video:zjNwEV23CUc</id>
-  <yt:videoId>zjNwEV23CUc</yt:videoId>
-  <yt:channelId>UCBpXO_QXhs6gbZEiXtR7Z6g</yt:channelId>
-  <title>مخاطر هبوط السوق.mp4</title>
-  <link rel="alternate" href="https://www.youtube.com/shorts/zjNwEV23CUc"/>
-  <author>
-   <name>مهارات النجاح</name>
-   <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
-  </author>
-  <published>2026-12-27T12:00:10+00:00</published>
-  <updated>2026-12-27T12:00:16+00:00</updated>
-  <media:group>
-   <media:title>مخاطر هبوط السوق.mp4</media:title>
-   <media:content url="https://www.youtube.com/v/zjNwEV23CUc?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
-   <media:thumbnail url="https://i3.ytimg.com/vi/zjNwEV23CUc/hqdefault.jpg" width="480" height="360"/>
-   <media:description></media:description>
-   <media:community>
-    <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="9"/>
    </media:community>
   </media:group>
  </entry>
