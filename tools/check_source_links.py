@@ -27,7 +27,7 @@ IGNORED_HOSTS = {
     "i.ytimg.com", "selfgrowthskills.github.io",
 }
 REDIRECTS = {301, 302, 303, 307, 308}
-REVIEW_STATUSES = {401, 403, 429}
+REVIEW_STATUSES = {401, 403, 405, 429}
 HTTP_ONLY_ALLOWED = {"alamiria.com", "www.alamiria.com"}
 SOFT_404_TERMS = (
     "404", "page not found", "not found", "error 404", "page does not exist",
@@ -186,6 +186,8 @@ def inspect(url: str, timeout: int = 15, max_redirects: int = 10):
             continue
         if status in REVIEW_STATUSES:
             return "review", f"HTTP {status}, automated access refused or rate-limited", current
+        if 500 <= status <= 599:
+            return "review", f"HTTP {status}, server error or temporary refusal", current
         if status >= 400 or status < 200:
             return "failed", f"HTTP {status}", current
         if is_soft_error_page(body, current):
