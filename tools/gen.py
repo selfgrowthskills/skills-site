@@ -40,7 +40,15 @@ PIN={}
 FIT={'المال والثروة والدخل': 4.73, 'النجاح والتحفيز والتغيير': 4.26, 'البورصة والأسهم': 5.9, 'التركيز والوقت والعادات': 4.16, 'التسويق والمبيعات والتواصل': 3.51, 'فهم النفس والتفكير': 4.88, 'الإدارة والقيادة والوظيفة': 3.99, 'العقارات': 8.24, 'إدارة المشروعات والأعمال': 3.95}
 CBAND_CSS='.cimg{container-type:inline-size}.cband{position:absolute;top:78.3%;bottom:2.8%;left:27.5%;right:21.5%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#12336f,#08204f);color:#fff;font-weight:800;font-size:15px;font-size:6cqw;line-height:1;border-radius:6px;white-space:nowrap;overflow:hidden}'
 HCSS='@media(min-width:1201px){.top .bar{min-width:0}.top .nav{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}.top .nav::-webkit-scrollbar{display:none}.top .nav a{flex:0 0 auto;padding:7px 9px}.top .bname{display:none}}@media(min-width:1201px) and (max-width:1299px){.top .nav a{padding:6px 7px;font-size:12.5px}}@media(min-width:761px) and (max-width:1200px){.top .burger{display:block;margin-inline-start:auto}.top .bar{flex-wrap:wrap;min-height:60px;padding-block:6px;gap:8px}.top .nav{display:none;order:5;flex:0 0 100%;flex-direction:column;margin:0 0 8px;gap:2px}.top .nav.open{display:flex}.top .nav a{padding:11px 14px;font-size:15px}.top .bname{display:inline}}'
-DESC={d['id']:d['desc'] for d in json.load(open('descriptions.json')) if (d.get('desc') or '').strip()}
+_LFPATH=next((x for x in ('tools/link_fixes.json','link_fixes.json','../tools/link_fixes.json') if os.path.exists(x)),None)
+_LINK_FIXES=json.load(open(_LFPATH,encoding='utf8')) if _LFPATH else {}
+def _fix_video_desc(vid,desc):
+    for old,new in _LINK_FIXES.get('labels',{}).get(vid,{}).items():
+        desc=desc.replace(old,new)
+    for old,new in _LINK_FIXES.get('videos',{}).get(vid,{}).items():
+        desc=desc.replace(old,new)
+    return desc
+DESC={d['id']:_fix_video_desc(d['id'],d['desc']) for d in json.load(open('descriptions.json')) if (d.get('desc') or '').strip()}
 # الفيديوهات المجدولة: القسم النهائي بعد النشر هو القسم المتخطط في tools/scheduled_videos.json
 # (مش نتيجة تصنيف العنوان). اللي مش في الملف بيتصنّف بالعنوان زي ما هو.
 _svpath=next((x for x in ('tools/scheduled_videos.json','scheduled_videos.json','../tools/scheduled_videos.json') if os.path.exists(x)),None)
