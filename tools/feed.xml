@@ -21,7 +21,7 @@
    <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
   </author>
   <published>2027-01-01T18:30:37+00:00</published>
-  <updated>2027-01-01T18:30:37+00:00</updated>
+  <updated>2027-01-01T18:30:39+00:00</updated>
   <media:group>
    <media:title>حدد هدفك قبل ما تشتري أول سهم</media:title>
    <media:content url="https://www.youtube.com/v/Bzd2C9II5kk?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
@@ -29,7 +29,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="0"/>
+    <media:statistics views="8"/>
    </media:community>
   </media:group>
  </entry>
@@ -44,7 +44,7 @@
    <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
   </author>
   <published>2027-01-01T18:27:21+00:00</published>
-  <updated>2027-01-01T18:27:22+00:00</updated>
+  <updated>2027-01-01T18:27:23+00:00</updated>
   <media:group>
    <media:title>رأس المال مش القيمة السوقية.mp4</media:title>
    <media:content url="https://www.youtube.com/v/wnY7FZYwjtU?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
@@ -52,7 +52,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="0"/>
+    <media:statistics views="1"/>
    </media:community>
   </media:group>
  </entry>
@@ -122,7 +122,7 @@ https://publicinterestnetwork.org/wp-content/uploads/2025/02/PIRG-Failing-the-Fi
 https://selfgrowthskills.github.io/skills-site/</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="2"/>
+    <media:statistics views="4"/>
    </media:community>
   </media:group>
  </entry>
@@ -546,7 +546,7 @@ https://selfgrowthskills.github.io/skills-site/
 7. Home Builders Institute — تقرير سوق العمالة في التشييد: https://hbi.org/wp-content/uploads/2025/10/Fall-2025-Final-Construction-Labor-Market-Report-Update.pdf</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="30"/>
+    <media:statistics views="31"/>
    </media:community>
   </media:group>
  </entry>
