@@ -21,7 +21,7 @@
    <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
   </author>
   <published>2027-01-01T18:30:37+00:00</published>
-  <updated>2027-01-01T18:30:39+00:00</updated>
+  <updated>2027-01-01T18:30:37+00:00</updated>
   <media:group>
    <media:title>حدد هدفك قبل ما تشتري أول سهم</media:title>
    <media:content url="https://www.youtube.com/v/Bzd2C9II5kk?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
@@ -29,7 +29,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="8"/>
+    <media:statistics views="0"/>
    </media:community>
   </media:group>
  </entry>
@@ -44,7 +44,7 @@
    <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
   </author>
   <published>2027-01-01T18:27:21+00:00</published>
-  <updated>2027-01-01T18:27:23+00:00</updated>
+  <updated>2027-01-01T18:27:22+00:00</updated>
   <media:group>
    <media:title>رأس المال مش القيمة السوقية.mp4</media:title>
    <media:content url="https://www.youtube.com/v/wnY7FZYwjtU?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
@@ -52,7 +52,7 @@
    <media:description></media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="1"/>
+    <media:statistics views="0"/>
    </media:community>
   </media:group>
  </entry>
@@ -67,12 +67,15 @@
    <uri>https://www.youtube.com/channel/UCBpXO_QXhs6gbZEiXtR7Z6g</uri>
   </author>
   <published>2027-01-01T18:00:36+00:00</published>
-  <updated>2027-01-01T18:00:43+00:00</updated>
+  <updated>2027-01-01T20:51:56+00:00</updated>
   <media:group>
    <media:title>الأجهزة غليت والناس بطلت تشتري — مين بيكسب دلوقتي؟</media:title>
    <media:content url="https://www.youtube.com/v/lYqNV-P3xKQ?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
    <media:thumbnail url="https://i1.ytimg.com/vi/lYqNV-P3xKQ/hqdefault.jpg" width="480" height="360"/>
-   <media:description>سوق الموبايل مش وقف، السوق اتغير.
+   <media:description>🌐 الموقع: https://selfgrowthskills.github.io/skills-site/
+🔔 اشترك في القناة: https://www.youtube.com/@SkillsSelf-growth
+
+سوق الموبايل مش وقف، السوق اتغير.
 
 الشحنات نزلت، والأسعار طلعت، والزبون بقى يصلّح بدل ما يشتري. الفيديو ده فيه ١٢ مشكلة حقيقية في محلات الموبايل والصيانة، وفيه كمان ١٢ حل تقدر تنفذهم من بكرة، وخطة ٧ أيام بالترتيب.
 
@@ -116,10 +119,7 @@ https://arabic.cnn.com/middle-east/article/2026/11/22/egypt-government-surge-mob
 8. Right to Repair Europe — ملصقات قابلية الإصلاح وقطع الغيار ومدد الدعم
 https://repair.eu/news/repairability-labels-spare-parts-and-longer-support-for-smartphones-and-tablets-as-of-june-2025-but-we-need-more-repairable-designs/
 9. PIRG — تقرير قابلية الإصلاح: تحسن في درجات الإصلاح
-https://publicinterestnetwork.org/wp-content/uploads/2025/02/PIRG-Failing-the-Fix-2025.pdf
-
-رابط الموقع
-https://selfgrowthskills.github.io/skills-site/</media:description>
+https://publicinterestnetwork.org/wp-content/uploads/2025/02/PIRG-Failing-the-Fix-2025.pdf</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
     <media:statistics views="4"/>
@@ -546,7 +546,7 @@ https://selfgrowthskills.github.io/skills-site/
 7. Home Builders Institute — تقرير سوق العمالة في التشييد: https://hbi.org/wp-content/uploads/2025/10/Fall-2025-Final-Construction-Labor-Market-Report-Update.pdf</media:description>
    <media:community>
     <media:starRating count="0" average="0.00" min="1" max="5"/>
-    <media:statistics views="31"/>
+    <media:statistics views="30"/>
    </media:community>
   </media:group>
  </entry>
