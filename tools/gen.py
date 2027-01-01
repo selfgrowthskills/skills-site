@@ -154,6 +154,29 @@ def guide_content_html(slug):
             faqs+=f'<details class="gfaq"><summary>{E(q["q"])}</summary><p>{E(q["a"])}</p></details>'
         faqs+='</div>'
     return intro,mid,faqs
+def grouped_items_html(slug):
+    """بنود الدليل مقسّمة مجموعات (GI[slug]['groups']) — كل مجموعة عنوان + بنود مرقّمة + «شوف كمان»."""
+    gd=GI.get(slug) or {}
+    grp=gd.get('groups') or []
+    if not grp: return ''
+    itm={it['id']:it for it in gd.get('items',[])}
+    out='<div class="mapsec"><span class="bar"></span><h2>بنود عملية</h2></div>'
+    n=0
+    for g in grp:
+        out+=('<div class="mapsec"><span class="bar"></span><h3 style="margin:18px 0 8px;font-size:19px;color:var(--navy)">'+E(g['title'])+'</h3></div><div class="gitems">')
+        for iid in g.get('items',[]):
+            it=itm.get(iid)
+            if not it: continue
+            n+=1
+            out+=(f'<div class="gitem" id="b{n}"><h3>{_arn(n)}. {E(it["title"])}</h3><p>{E(it["text"])}</p>')
+            if it.get('step'): out+='<p class="gstep"><b>خطوة التنفيذ:</b> '+E(it['step'])+'</p>'
+            out+='</div>'
+        out+='</div>'
+        see=g.get('see') or []
+        if see:
+            out+=('<p style="margin:6px 0 18px;font-size:15px;color:#42526e"><b>شوف كمان:</b> '
+                  +' · '.join(f'<a href="{x["href"]}" style="color:#1d4ed8;font-weight:700">{E(x["label"])}</a>' for x in see)+'</p>')
+    return out
 SCHED_CAT={v['id']:v['cat'] for v in SCHED if v.get('cat') in CATS}
 items=[]; seen=set()
 for f,k in (('videos.json','V'),('shorts.json','S')):
@@ -1486,6 +1509,7 @@ for _g in GUIDES:
             _gd=GI.get(_x['slug']) or {}
             _itm={it['id']:it for it in _gd.get('items',[])}
             _vmap=_gd.get('videos') or {}
+            if _gd.get('groups'): _vmap={}  # البنود بتتعرض مجموعات تحت، مش جوه كارت كل فيديو
             if _gv.get('reuse_items'):
                 _itm={}; _vmap={}
                 _ord=[_x['slug']]+[g for g in GI if not g.startswith('_') and g!=_x['slug']]
@@ -1626,9 +1650,9 @@ for _g in GUIDES:
             if _cch:
                 _body+='<div class="mgrid">'+_cch+'</div>'
         elif _gi:
-            _body=_gi+_hero+_gm+_gf+_rest
+            _body=_gi+_hero+_gm+grouped_items_html(_x['slug'])+_gf+_rest
         elif _lay.get('videos_first') and _gm:
-            _body=_hero+_gm+_gf+_rest
+            _body=_hero+_gm+grouped_items_html(_x['slug'])+_gf+_rest
         elif _vl:
             _body=(glcount(len(_vl),bool(_lay.get('count_line')),_x['slug'] in SOON_LINE_BOTTOM,_x['slug'] in SUBSCRIBE_GUIDES_ALWAYS)+
                    f'<div class="mgrid">'+''.join(mcard(z[0],z[1]) for z in _vl)+'</div>')

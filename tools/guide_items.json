@@ -2969,7 +2969,171 @@
     "long-term-wealth-71",
     "long-term-wealth-72"
    ]
-  }
+  },
+  "groups": [
+   {
+    "title": "من إيرادك لأول أصل",
+    "items": [
+     "long-term-wealth-1",
+     "long-term-wealth-2",
+     "long-term-wealth-3",
+     "long-term-wealth-4",
+     "long-term-wealth-25",
+     "long-term-wealth-28",
+     "long-term-wealth-57",
+     "long-term-wealth-59",
+     "long-term-wealth-60"
+    ],
+    "see": [
+     {
+      "label": "دليل إدارة الأموال",
+      "href": "map-guide-money-management.html"
+     },
+     {
+      "label": "فيديو: فلوسك ممكن تجيب فلوس تانية",
+      "href": "m/5SWFqfNJB2c.html"
+     }
+    ]
+   },
+   {
+    "title": "الديون والقرار قبل الالتزام",
+    "items": [
+     "long-term-wealth-5",
+     "long-term-wealth-6",
+     "long-term-wealth-7",
+     "long-term-wealth-8",
+     "long-term-wealth-9",
+     "long-term-wealth-10",
+     "long-term-wealth-15",
+     "long-term-wealth-26",
+     "long-term-wealth-58"
+    ],
+    "see": [
+     {
+      "label": "دليل إدارة الأموال",
+      "href": "map-guide-money-management.html"
+     },
+     {
+      "label": "فيديو: من مستهلك إلى صانع ثروة",
+      "href": "m/J567KcubQl8.html"
+     }
+    ]
+   },
+   {
+    "title": "المصروفات والسلوك اليومي",
+    "items": [
+     "long-term-wealth-16",
+     "long-term-wealth-21",
+     "long-term-wealth-22",
+     "long-term-wealth-23",
+     "long-term-wealth-24",
+     "long-term-wealth-27",
+     "long-term-wealth-41",
+     "long-term-wealth-48",
+     "long-term-wealth-49",
+     "long-term-wealth-50",
+     "long-term-wealth-52"
+    ],
+    "see": [
+     {
+      "label": "دليل إدارة الأموال",
+      "href": "map-guide-money-management.html"
+     },
+     {
+      "label": "فيديو: قرارات تصنع ثروة",
+      "href": "m/st00qgxgzho.html"
+     }
+    ]
+   },
+   {
+    "title": "الدخل السلبي والأمان المالي",
+    "items": [
+     "long-term-wealth-17",
+     "long-term-wealth-18",
+     "long-term-wealth-19",
+     "long-term-wealth-20",
+     "long-term-wealth-29",
+     "long-term-wealth-30",
+     "long-term-wealth-31",
+     "long-term-wealth-33",
+     "long-term-wealth-34",
+     "long-term-wealth-35",
+     "long-term-wealth-36",
+     "long-term-wealth-42",
+     "long-term-wealth-54",
+     "long-term-wealth-55",
+     "long-term-wealth-56"
+    ],
+    "see": [
+     {
+      "label": "دليل أساسيات الاستثمار",
+      "href": "map-guide-invest-basics.html"
+     },
+     {
+      "label": "فيديو: الدخل السلبي الحقيقي يبدأ بعد التعب",
+      "href": "m/leGDDPzxnyE.html"
+     }
+    ]
+   },
+   {
+    "title": "العقلية والمعتقدات المالية",
+    "items": [
+     "long-term-wealth-11",
+     "long-term-wealth-12",
+     "long-term-wealth-13",
+     "long-term-wealth-14",
+     "long-term-wealth-32",
+     "long-term-wealth-37",
+     "long-term-wealth-38",
+     "long-term-wealth-39",
+     "long-term-wealth-40",
+     "long-term-wealth-53",
+     "long-term-wealth-61",
+     "long-term-wealth-62",
+     "long-term-wealth-63",
+     "long-term-wealth-64",
+     "long-term-wealth-65",
+     "long-term-wealth-66",
+     "long-term-wealth-67",
+     "long-term-wealth-68",
+     "long-term-wealth-69",
+     "long-term-wealth-70",
+     "long-term-wealth-71",
+     "long-term-wealth-72"
+    ],
+    "see": [
+     {
+      "label": "دليل النجاح والتحفيز",
+      "href": "map-guide-success-motivation.html"
+     },
+     {
+      "label": "فيديو: العقل الغني يبدأ بالفكر",
+      "href": "m/zMbYiv3IwI0.html"
+     }
+    ]
+   },
+   {
+    "title": "الحماية من التضخم والنمو واستثمار نفسك",
+    "items": [
+     "long-term-wealth-43",
+     "long-term-wealth-44",
+     "long-term-wealth-45",
+     "long-term-wealth-46",
+     "long-term-wealth-47",
+     "long-term-wealth-51"
+    ],
+    "see": [
+     {
+      "label": "دليل أساسيات الاستثمار",
+      "href": "map-guide-invest-basics.html"
+     },
+     {
+      "label": "فيديو: الجانب المظلم لرغبتنا في الثراء",
+      "href": "m/7XzzEOgBKXI.html"
+     }
+    ]
+   }
+  ]
  },
  "invest-basics": {
   "items": [
